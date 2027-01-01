@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, useCallback, useDeferredValue } from 'react';
+import { useEffect, useRef, useMemo, useCallback, useDeferredValue, useState } from 'react';
 import QRCodeStyling, {
   DrawType,
   TypeNumber,
@@ -35,7 +35,7 @@ const HUD_PARTICLES = [
 
 const COMPASS_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
-function buildOptions(data: string, appearance: QRAppearance, logoImage?: string): Options {
+export function buildOptions(data: string, appearance: QRAppearance, logoImage?: string): Options {
   return {
     width: appearance.size,
     height: appearance.size,
@@ -79,6 +79,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
   const pendingTiltRef = useRef<{ rx: number; ry: number } | null>(null);
   const qrCode = useRef<QRCodeStyling | null>(null);
   const prevLogoImageRef = useRef<string | undefined>(undefined);
+  const lastRenderErrorRef = useRef<string | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
 
   const logoImage = useMemo(() => {
     if (!appearance.logoFile) return undefined;
@@ -162,12 +164,28 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
     const container = ref.current;
     if (!container) return;
 
-    if (!qrCode.current) {
-      qrCode.current = new QRCodeStyling(options);
-      qrCode.current.append(container);
-      stableOnInstanceReady.current?.(qrCode.current);
-    } else {
-      qrCode.current.update(options);
+    let nextError: string | null = null;
+    try {
+      if (!qrCode.current) {
+        qrCode.current = new QRCodeStyling(options);
+        qrCode.current.append(container);
+        stableOnInstanceReady.current?.(qrCode.current);
+      } else {
+        qrCode.current.update(options);
+      }
+    } catch (err) {
+      nextError =
+        err instanceof Error
+          ? err.message
+          : 'Unable to encode this QR payload. Try shortening the content or lowering error correction.';
+    }
+
+    if (nextError !== lastRenderErrorRef.current) {
+      lastRenderErrorRef.current = nextError;
+      const errorToSet = nextError;
+      queueMicrotask(() => {
+        setRenderError(errorToSet);
+      });
     }
   }, [options]);
 
@@ -399,6 +417,25 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
             </span>
           </div>
         )}
+
+        {/* In-viewfinder encode error fallback */}
+        {isValid && renderError && (
+          <div
+            role="alert"
+            className="absolute inset-3 z-30 flex items-center justify-center rounded-xl bg-[#191b2f]/95 border border-rose-500/55 px-4 text-center text-xs font-medium text-rose-200"
+          >
+            {renderError}
+          </div>
+        )}
+
+        {/* Screen-reader live region announcing QR readiness */}
+        <span className="sr-only" role="status" aria-live="polite">
+          {renderError
+            ? `QR error: ${renderError}`
+            : isValid
+              ? 'QR code preview ready'
+              : 'Enter content to preview QR code'}
+        </span>
 
         {/* Dual-layer animated horizontal laser scanline beam (pure gradient wash — zero blur filter cost) */}
         <div

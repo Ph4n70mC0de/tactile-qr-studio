@@ -54,6 +54,23 @@ describe('normalizeUrl', () => {
   it('is case-insensitive for protocol detection', () => {
     expect(normalizeUrl('HTTPS://example.com')).toBe('HTTPS://example.com');
   });
+
+  it('rejects malformed scheme-less strings without a valid hostname', () => {
+    expect(normalizeUrl('not-a-domain')).toBe('');
+    expect(normalizeUrl('hello world')).toBe('');
+  });
+
+  it('rejects arbitrary non-HTTP(S) schemes and control characters', () => {
+    expect(normalizeUrl('blob:https://example.com/123')).toBe('');
+    expect(normalizeUrl('sms:+15551234567')).toBe('');
+    expect(normalizeUrl('intent://example.com')).toBe('');
+    expect(normalizeUrl('https://example.com/\nfoo')).toBe('');
+  });
+
+  it('supports localhost URLs', () => {
+    expect(normalizeUrl('http://localhost:3000')).toBe('http://localhost:3000');
+    expect(normalizeUrl('localhost:3000')).toBe('https://localhost:3000');
+  });
 });
 
 describe('escapeWifiValue', () => {

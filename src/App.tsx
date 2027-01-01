@@ -1,6 +1,6 @@
-import { useRef, useState, useMemo, useCallback } from 'react';
+import { useRef, useState, useMemo, useCallback, useEffect } from 'react';
 import { useQREditor } from './hooks/useQREditor';
-import { QRPreview } from './components/QRPreview';
+import { QRPreview, buildOptions } from './components/QRPreview';
 import { QRContentForm } from './components/QRContentForm';
 import { QRAppearanceForm } from './components/QRAppearanceForm';
 import { GitHubStarBadge } from './components/GitHubStarBadge';
@@ -11,7 +11,7 @@ import { ContentType } from './types';
 import { Download, RotateCcw, AlertTriangle, Settings, Image as ImageIcon, Type, Link, Mail, Phone, Wifi } from 'lucide-react';
 import QRCodeStyling from 'qr-code-styling';
 import { validatePayload, validateAppearance, validateExport } from './domain/qrValidation';
-import { generateSafeFilename } from './domain/qrExport';
+import { generateSafeFilenameStem } from './domain/qrExport';
 
 const TYPE_ICONS: Record<ContentType, React.ReactNode> = {
   text: <Type className="w-4 h-4" />,
@@ -34,9 +34,19 @@ export default function App() {
   } = useQREditor();
 
   const qrRef = useRef<QRCodeStyling | null>(null);
+  const exportTimerRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<'content' | 'appearance' | 'presets'>('content');
   const [exportStatus, setExportStatus] = useState<'idle' | 'exporting' | 'success' | 'error'>('idle');
   const [exportError, setExportError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exportTimerRef.current !== null) {
+        window.clearTimeout(exportTimerRef.current);
+        exportTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const payloadValid = useMemo(() => {
     const result = validatePayload(payload);
@@ -51,7 +61,12 @@ export default function App() {
     return validateAppearance(appearance, payload);
   }, [appearance, payload]);
 
-  const isSignalLocked = Boolean(payloadString && payloadValid);
+  const hasCapacityError = useMemo(
+    () => appearanceMessages.some((m) => m.code === 'payload_exceeds_capacity'),
+    [appearanceMessages]
+  );
+
+  const isSignalLocked = Boolean(payloadString && payloadValid && !hasCapacityError);
 
   const handleDownload = useCallback(async (extension: 'png' | 'svg') => {
     if (!qrRef.current) return;
@@ -65,29 +80,50 @@ export default function App() {
       return;
     }
 
+    if (exportTimerRef.current !== null) {
+      window.clearTimeout(exportTimerRef.current);
+      exportTimerRef.current = null;
+    }
+
     setExportStatus('exporting');
     setExportError(null);
 
+    const tempLogoUrl = appearance.logoFile ? URL.createObjectURL(appearance.logoFile) : undefined;
     try {
-      const filename = generateSafeFilename(payloadString || 'qr-code', extension);
-      await qrRef.current.download({ name: filename, extension });
+      // Flush latest immediate options before export so rapid changes are never stale
+      qrRef.current.update(buildOptions(payloadString, appearance, tempLogoUrl));
+      const filenameStem = generateSafeFilenameStem(payloadString || 'qr-code');
+      await qrRef.current.download({ name: filenameStem, extension });
 
-      setTimeout(() => {
+      exportTimerRef.current = window.setTimeout(() => {
+        exportTimerRef.current = null;
         setExportStatus('success');
-      }, 500);
+      }, 250);
     } catch (err) {
       setExportStatus('error');
       setExportError(err instanceof Error ? err.message : 'Export failed. Please try again.');
+    } finally {
+      if (tempLogoUrl) {
+        URL.revokeObjectURL(tempLogoUrl);
+      }
     }
   }, [qrRef, appearance, payload, payloadString]);
 
   const handleExport = (format: 'png' | 'svg') => {
+    if (exportTimerRef.current !== null) {
+      window.clearTimeout(exportTimerRef.current);
+      exportTimerRef.current = null;
+    }
     setExportStatus('idle');
     setExportError(null);
     void handleDownload(format);
   };
 
   const handleReset = useCallback(() => {
+    if (exportTimerRef.current !== null) {
+      window.clearTimeout(exportTimerRef.current);
+      exportTimerRef.current = null;
+    }
     reset();
     setExportStatus('idle');
     setExportError(null);
@@ -138,7 +174,8 @@ export default function App() {
     tabButtons[newIndex].focus();
   }, [tabs]);
 
-  const isExportDisabled = !payloadString || !payloadValid || exportStatus === 'exporting';
+  const isExportDisabled =
+    !payloadString || !payloadValid || hasCapacityError || exportStatus === 'exporting';
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-neu-base cyber-grid-bg safe-area-shell sm:py-12 sm:px-6 lg:px-8 font-sans text-neu-text">

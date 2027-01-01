@@ -3,6 +3,7 @@ import { Payload } from '../types';
 import { Input } from './ui/Input';
 import { Label } from './ui/Label';
 import { Textarea } from './ui/Textarea';
+import { validateUrl } from '../domain/qrValidation';
 
 function EyeIcon({ className }: { className?: string }) {
   return (
@@ -69,7 +70,13 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
 
   if (payload.type === 'url') {
     const trimmed = payload.url.trim();
-    const unsupportedProtocol = trimmed && !/^https?:\/\//i.test(trimmed) && /^(ftp|javascript|data|file|vbscript):/i.test(trimmed);
+    const hasHttpScheme = /^https?:\/\//i.test(trimmed);
+    const urlResult = validateUrl(payload.url);
+    const hasNonEmptyError = Boolean(trimmed) && !urlResult.isValid;
+    const unsupportedProtocol = urlResult.messages.some(
+      (m) => m.code === 'url_unsupported_protocol' || m.code === 'url_protocol_conflict'
+    );
+    const showNormalizedHint = Boolean(trimmed) && !hasHttpScheme && urlResult.isValid;
     const urlHintId = 'url-hint';
     const urlErrorId = 'url-error';
     return (
@@ -81,11 +88,13 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             type="url"
             placeholder="example.com or https://example.com"
             value={payload.url}
-            aria-invalid={!!unsupportedProtocol}
-            aria-describedby={unsupportedProtocol ? urlErrorId : undefined}
+            aria-invalid={hasNonEmptyError}
+            aria-describedby={
+              hasNonEmptyError ? urlErrorId : showNormalizedHint ? urlHintId : undefined
+            }
             onChange={(e) => onChange({ ...payload, url: e.target.value })}
           />
-          {!unsupportedProtocol && trimmed && (
+          {showNormalizedHint && (
             <p id={urlHintId} className="text-xs text-neu-text-muted">
               No protocol detected — HTTPS will be added automatically.
             </p>

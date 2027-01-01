@@ -1,5 +1,5 @@
 import { Payload, QRAppearance } from '../types';
-import { generatePayloadString } from './qrPayload';
+import { generatePayloadString, hasControlCharacters, HOST_PORT_REGEX, isValidHttpUrl } from './qrPayload';
 import { getContrastRatio } from '../lib/utils';
 
 export type QRWarningSeverity = 'info' | 'warning' | 'error';
@@ -22,8 +22,23 @@ export function createResult(messages: QRValidationMessage[]): ValidationResult 
   };
 }
 
+// Maximum Version 40 Byte-mode capacities (UTF-8 bytes) per ISO/IEC 18004
+export const QR_BYTE_CAPACITY: Record<QRAppearance['errorCorrectionLevel'], number> = {
+  L: 2953,
+  M: 2331,
+  Q: 1663,
+  H: 1273,
+};
+
+const textEncoder = new TextEncoder();
+
+export function getUtf8ByteLength(value: string): number {
+  return textEncoder.encode(value).byteLength;
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^09\d{9}$/;
+const SCHEME_REGEX = /^([a-z][a-z0-9+.-]*):/i;
 
 export function validateText(text: string): ValidationResult {
   const messages: QRValidationMessage[] = [];
@@ -34,7 +49,11 @@ export function validateText(text: string): ValidationResult {
   }
 
   if (text.trim().length > 4296) {
-    messages.push({ severity: 'warning', code: 'text_too_long', message: 'Text is very long. Large payloads produce dense QR codes that may be hard to scan.' });
+    messages.push({
+      severity: 'warning',
+      code: 'text_too_long',
+      message: 'Text is very long. Large payloads produce dense QR codes that may be hard to scan.',
+    });
   }
 
   return createResult(messages);
@@ -50,33 +69,73 @@ export function validateUrl(url: string): ValidationResult {
 
   const trimmed = url.trim();
 
-  if (/^(ftp|javascript|data|file|vbscript):/i.test(trimmed)) {
+  if (hasControlCharacters(trimmed)) {
     messages.push({
       severity: 'error',
-      code: 'url_unsupported_protocol',
-      message: 'Unsupported protocol. Only HTTP, HTTPS, or plain domain names are accepted.',
+      code: 'url_control_chars',
+      message: 'URL contains invalid control characters.',
     });
     return createResult(messages);
   }
 
-  if (/^https?:\/\//i.test(trimmed)) {
-    try {
-      const parsed = new URL(trimmed);
-      if (!parsed.hostname || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
-        messages.push({ severity: 'error', code: 'url_invalid_domain', message: 'Please enter a valid URL with a proper domain name.' });
-      } else {
-        messages.push({ severity: 'info', code: 'url_valid', message: 'URL is valid and will be encoded as-is.' });
-      }
-    } catch {
-      messages.push({ severity: 'error', code: 'url_malformed', message: 'Please enter a valid URL.' });
-    }
-  } else {
-    if (/^(tel|mailto):/i.test(trimmed)) {
-      messages.push({ severity: 'error', code: 'url_protocol_conflict', message: 'Use the dedicated content type for phone numbers or email addresses.' });
+  if (/\s/.test(trimmed)) {
+    messages.push({
+      severity: 'error',
+      code: 'url_malformed',
+      message: 'URL cannot contain spaces. Please enter a valid website URL.',
+    });
+    return createResult(messages);
+  }
+
+  const schemeMatch = HOST_PORT_REGEX.test(trimmed) ? null : SCHEME_REGEX.exec(trimmed);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    if (scheme === 'tel' || scheme === 'mailto') {
+      messages.push({
+        severity: 'error',
+        code: 'url_protocol_conflict',
+        message: 'Use the dedicated content type for phone numbers or email addresses.',
+      });
       return createResult(messages);
     }
 
-    messages.push({ severity: 'info', code: 'url_normalized', message: 'HTTPS will be added automatically.' });
+    if (scheme !== 'http' && scheme !== 'https') {
+      messages.push({
+        severity: 'error',
+        code: 'url_unsupported_protocol',
+        message: 'Unsupported protocol. Only HTTP, HTTPS, or plain domain names are accepted.',
+      });
+      return createResult(messages);
+    }
+
+    if (!isValidHttpUrl(trimmed)) {
+      messages.push({
+        severity: 'error',
+        code: 'url_invalid_domain',
+        message: 'Please enter a valid URL with a proper domain name.',
+      });
+    } else {
+      messages.push({
+        severity: 'info',
+        code: 'url_valid',
+        message: 'URL is valid and will be encoded as-is.',
+      });
+    }
+    return createResult(messages);
+  }
+
+  if (!isValidHttpUrl(`https://${trimmed}`)) {
+    messages.push({
+      severity: 'error',
+      code: 'url_invalid_domain',
+      message: 'Please enter a valid URL with a proper domain name.',
+    });
+  } else {
+    messages.push({
+      severity: 'info',
+      code: 'url_normalized',
+      message: 'HTTPS will be added automatically.',
+    });
   }
 
   return createResult(messages);
@@ -90,7 +149,13 @@ export function validateEmail(email: string): ValidationResult {
     return createResult(messages);
   }
 
-  if (!EMAIL_REGEX.test(email.trim())) {
+  const trimmed = email.trim();
+  if (hasControlCharacters(trimmed)) {
+    messages.push({ severity: 'error', code: 'email_invalid', message: 'Email address contains invalid characters.' });
+    return createResult(messages);
+  }
+
+  if (!EMAIL_REGEX.test(trimmed)) {
     messages.push({ severity: 'error', code: 'email_invalid', message: 'Please enter a valid email address.' });
   } else {
     messages.push({ severity: 'info', code: 'email_valid', message: 'Email address is valid.' });
@@ -128,12 +193,20 @@ export function validateWifi(
     return createResult(messages);
   }
 
+  if (hasControlCharacters(ssid)) {
+    messages.push({ severity: 'error', code: 'wifi_ssid_control_chars', message: 'SSID contains invalid control characters.' });
+  }
+
   if (ssid.length > 32) {
     messages.push({ severity: 'error', code: 'wifi_ssid_too_long', message: 'SSID must be 32 characters or fewer.' });
   }
 
   if (encryption !== 'nopass' && (!password || !password.trim())) {
     messages.push({ severity: 'error', code: 'wifi_password_required', message: 'Password is required for encrypted networks.' });
+  }
+
+  if (password && hasControlCharacters(password)) {
+    messages.push({ severity: 'error', code: 'wifi_password_control_chars', message: 'Password contains invalid control characters.' });
   }
 
   if (password && password.trim().length < 8 && encryption !== 'nopass') {
@@ -180,7 +253,6 @@ export function validatePayload(payload: Payload): ValidationResult {
 const MIN_CONTRAST_RATIO = 4.5;
 const MIN_QUIET_ZONE = 4;
 const MAX_LOGO_RATIO = 0.30;
-const MAX_PAYLOAD_DENSITY = 2000;
 
 export function validateAppearance(appearance: QRAppearance, payload: Payload): QRValidationMessage[] {
   const messages: QRValidationMessage[] = [];
@@ -198,6 +270,17 @@ export function validateAppearance(appearance: QRAppearance, payload: Payload): 
         severity: 'info',
         code: 'moderate_contrast',
         message: `Contrast ratio is ${contrast.toFixed(1)}:1. Higher contrast improves scan reliability.`,
+      });
+    }
+
+    const fgWhite = getContrastRatio(appearance.foregroundColor, '#ffffff');
+    const bgWhite = getContrastRatio(appearance.backgroundColor, '#ffffff');
+    // Lower contrast against white means lighter color: if foreground is lighter than background, it's inverted
+    if (contrast >= MIN_CONTRAST_RATIO && fgWhite < bgWhite) {
+      messages.push({
+        severity: 'info',
+        code: 'inverted_colors',
+        message: 'Light-on-dark QR codes look great visually, though some older scanners prefer dark modules on a light background.',
       });
     }
   }
@@ -230,12 +313,24 @@ export function validateAppearance(appearance: QRAppearance, payload: Payload): 
 
   const payloadString = generatePayloadString(payload);
 
-  if (payloadString && payloadString.length > MAX_PAYLOAD_DENSITY) {
-    messages.push({
-      severity: 'warning',
-      code: 'payload_too_dense',
-      message: `Payload is very long (${payloadString.length} characters). Dense QR codes may be difficult to scan at small sizes.`,
-    });
+  if (payloadString) {
+    const byteLength = getUtf8ByteLength(payloadString);
+    const maxBytes = QR_BYTE_CAPACITY[appearance.errorCorrectionLevel];
+    const denseThreshold = Math.floor(maxBytes * 0.65);
+
+    if (byteLength > maxBytes) {
+      messages.push({
+        severity: 'error',
+        code: 'payload_exceeds_capacity',
+        message: `Payload size (${byteLength} UTF-8 bytes) exceeds the ${maxBytes}-byte limit for Error Correction level "${appearance.errorCorrectionLevel}". Shorten the content or choose a lower Error Correction level.`,
+      });
+    } else if (byteLength > denseThreshold) {
+      messages.push({
+        severity: 'warning',
+        code: 'payload_too_dense',
+        message: `Payload is dense (${byteLength}/${maxBytes} UTF-8 bytes at ECC "${appearance.errorCorrectionLevel}"). Dense QR codes may be difficult to scan at small sizes.`,
+      });
+    }
   }
 
   if (appearance.transparentBackground) {
@@ -256,6 +351,17 @@ export function validateExport(appearance: QRAppearance, payload: Payload, forma
 
   if (!payloadString) {
     messages.push({ severity: 'error', code: 'export_empty_payload', message: 'Cannot export: content is empty.' });
+    return messages;
+  }
+
+  const byteLength = getUtf8ByteLength(payloadString);
+  const maxBytes = QR_BYTE_CAPACITY[appearance.errorCorrectionLevel];
+  if (byteLength > maxBytes) {
+    messages.push({
+      severity: 'error',
+      code: 'export_exceeds_capacity',
+      message: `Cannot export: payload (${byteLength} UTF-8 bytes) exceeds the ${maxBytes}-byte capacity for ECC "${appearance.errorCorrectionLevel}".`,
+    });
     return messages;
   }
 

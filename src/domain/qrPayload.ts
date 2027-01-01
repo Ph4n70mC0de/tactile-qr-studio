@@ -1,18 +1,54 @@
 import { Payload } from '../types';
 
+const SCHEME_REGEX = /^([a-z][a-z0-9+.-]*):/i;
+export const HOST_PORT_REGEX = /^(localhost|[^/\s:]+\.[^/\s:]+):\d+(?:[/?#]|$)/i;
+
+export function hasControlCharacters(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isValidHttpUrl(candidate: string): boolean {
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    const hostname = parsed.hostname;
+    if (!hostname) return false;
+    if (hostname === 'localhost') return true;
+    // Basic domain / IPv4 / bracketed IPv6 check without accepting bare words like "hello"
+    return hostname.includes('.') || hostname.startsWith('[');
+  } catch {
+    return false;
+  }
+}
+
 export function normalizeUrl(url: string): string {
   if (!url || !url.trim()) return '';
   const trimmed = url.trim();
 
-  if (/^(ftp|javascript|data|file|vbscript|tel|mailto):/i.test(trimmed)) {
+  if (hasControlCharacters(trimmed) || /\s/.test(trimmed)) {
     return '';
   }
 
-  if (!/^https?:\/\//i.test(trimmed)) {
-    return `https://${trimmed}`;
+  const isHostPort = HOST_PORT_REGEX.test(trimmed);
+  const schemeMatch = isHostPort ? null : SCHEME_REGEX.exec(trimmed);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    if (scheme !== 'http' && scheme !== 'https') {
+      return '';
+    }
+    return isValidHttpUrl(trimmed) ? trimmed : '';
   }
 
-  return trimmed;
+  const candidate = `https://${trimmed}`;
+  return isValidHttpUrl(candidate) ? candidate : '';
 }
 
 export function escapeWifiValue(str: string): string {
@@ -24,12 +60,12 @@ export function generatePayloadString(payload: Payload): string {
     case 'text':
       return payload.text;
     case 'url': {
-      const normalized = normalizeUrl(payload.url);
-      return normalized;
+      return normalizeUrl(payload.url);
     }
     case 'email': {
-      if (!payload.email) return '';
-      let mailto = `mailto:${payload.email}`;
+      const trimmedEmail = payload.email.trim();
+      if (!trimmedEmail) return '';
+      let mailto = `mailto:${trimmedEmail}`;
       const params = new URLSearchParams();
       if (payload.subject) params.append('subject', payload.subject);
       if (payload.body) params.append('body', payload.body);

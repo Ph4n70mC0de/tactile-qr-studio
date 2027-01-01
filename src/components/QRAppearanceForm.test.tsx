@@ -1,7 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QRAppearanceForm } from './QRAppearanceForm';
 import { QRAppearance } from '../types';
+import { MAX_LOGO_FILE_SIZE_BYTES } from '../domain/logoValidation';
+
+const VALID_PNG_BYTES = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+  0x89, 0x00, 0x00, 0x00, 0x0a, 0x49, 0x44, 0x41,
+  0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00,
+  0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae,
+  0x42, 0x60, 0x82,
+]);
 
 const baseAppearance: QRAppearance = {
   size: 300,
@@ -118,22 +131,85 @@ describe('QRAppearanceForm', () => {
     expect(onChange).toHaveBeenCalledWith({ errorCorrectionLevel: 'H' });
   });
 
-  it('uploads logo when file is selected', () => {
+  it('uploads a valid logo file when selected via file picker', async () => {
     const onChange = vi.fn();
     render(<QRAppearanceForm appearance={baseAppearance} onChange={onChange} />);
 
-    const file = new File([''], 'logo.png', { type: 'image/png' });
+    const file = new File([VALID_PNG_BYTES], 'logo.png', { type: 'image/png' });
     const input = document.getElementById('logo-file') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
 
-    expect(onChange).toHaveBeenCalledWith({ logoFile: file });
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith({ logoFile: file });
+    });
+  });
+
+  it('rejects SVG logo dropped onto the dropzone and shows an alert', async () => {
+    const onChange = vi.fn();
+    render(<QRAppearanceForm appearance={baseAppearance} onChange={onChange} />);
+
+    const svgFile = new File(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], 'evil.svg', {
+      type: 'image/svg+xml',
+    });
+    const dropzone = screen.getByRole('button', { name: /drop an image here/i });
+    fireEvent.drop(dropzone, { dataTransfer: { files: [svgFile] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/SVG logos are not permitted/i);
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('rejects spoofed MIME file selected via file picker', async () => {
+    const onChange = vi.fn();
+    render(<QRAppearanceForm appearance={baseAppearance} onChange={onChange} />);
+
+    const fakeFile = new File(['plain text masquerading as png'], 'fake.png', { type: 'image/png' });
+    const input = document.getElementById('logo-file') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [fakeFile] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/Unsupported or invalid image file/i);
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized logo files exceeding 2 MB', async () => {
+    const onChange = vi.fn();
+    render(<QRAppearanceForm appearance={baseAppearance} onChange={onChange} />);
+
+    const oversized = new File([new Uint8Array(MAX_LOGO_FILE_SIZE_BYTES + 1)], 'huge.png', {
+      type: 'image/png',
+    });
+    const input = document.getElementById('logo-file') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [oversized] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/2 MB size limit/i);
+    });
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('shows logo size slider when logo file is present', () => {
-    const withLogo: QRAppearance = { ...baseAppearance, logoFile: new File([''], 'logo.png', { type: 'image/png' }) };
+    const withLogo: QRAppearance = {
+      ...baseAppearance,
+      logoFile: new File([VALID_PNG_BYTES], 'logo.png', { type: 'image/png' }),
+    };
     render(<QRAppearanceForm appearance={withLogo} onChange={vi.fn()} />);
 
     expect(screen.getByText('Logo Size')).toBeInTheDocument();
+  });
+
+  it('clears the logo when Remove is clicked', () => {
+    const onChange = vi.fn();
+    const withLogo: QRAppearance = {
+      ...baseAppearance,
+      logoFile: new File([VALID_PNG_BYTES], 'logo.png', { type: 'image/png' }),
+    };
+    render(<QRAppearanceForm appearance={withLogo} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onChange).toHaveBeenCalledWith({ logoFile: null });
   });
 
   it('hides logo size slider when no logo file', () => {
@@ -144,7 +220,10 @@ describe('QRAppearanceForm', () => {
 
   it('updates logo size when slider changes and logo is present', () => {
     const onChange = vi.fn();
-    const withLogo: QRAppearance = { ...baseAppearance, logoFile: new File([''], 'logo.png', { type: 'image/png' }) };
+    const withLogo: QRAppearance = {
+      ...baseAppearance,
+      logoFile: new File([VALID_PNG_BYTES], 'logo.png', { type: 'image/png' }),
+    };
     render(<QRAppearanceForm appearance={withLogo} onChange={onChange} />);
 
     const logoSizeSlider = screen.getByLabelText('Logo Size') as HTMLInputElement;

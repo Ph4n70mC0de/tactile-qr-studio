@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { QRAppearance } from '../types';
 import { Label } from './ui/Label';
 import { Slider } from './ui/Slider';
@@ -9,16 +9,27 @@ import {
   MIN_LOGO_SIZE,
   MAX_LOGO_SIZE,
 } from '../domain/qrAppearance';
+import {
+  LOGO_FILE_ACCEPT,
+  MAX_LOGO_DIMENSION,
+  MAX_LOGO_FILE_SIZE_BYTES,
+  validateLogoFile,
+} from '../domain/logoValidation';
 
 interface QRAppearanceFormProps {
   appearance: QRAppearance;
   onChange: (updates: Partial<QRAppearance>) => void;
 }
 
+const MAX_MB = Math.round(MAX_LOGO_FILE_SIZE_BYTES / (1024 * 1024));
+
 export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [isValidatingLogo, setIsValidatingLogo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const prevLogoPreviewRef = useRef<string | null>(null);
+  const uploadRequestIdRef = useRef(0);
 
   const logoPreviewUrl = useMemo(() => {
     if (!appearance.logoFile) return null;
@@ -38,6 +49,48 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
       }
     };
   }, [logoPreviewUrl]);
+
+  const resetFileInput = useCallback(() => {
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, []);
+
+  const handleLogoFile = useCallback(
+    async (file: File | undefined | null) => {
+      if (!file) return;
+      const requestId = ++uploadRequestIdRef.current;
+      setIsValidatingLogo(true);
+      setLogoError(null);
+
+      try {
+        const result = await validateLogoFile(file);
+        if (requestId !== uploadRequestIdRef.current) return;
+
+        if (!result.valid) {
+          setLogoError(result.message);
+          return;
+        }
+
+        onChange({ logoFile: file });
+      } finally {
+        if (requestId === uploadRequestIdRef.current) {
+          setIsValidatingLogo(false);
+        }
+        resetFileInput();
+      }
+    },
+    [onChange, resetFileInput]
+  );
+
+  const handleRemoveLogo = useCallback(() => {
+    uploadRequestIdRef.current += 1;
+    setLogoError(null);
+    setIsValidatingLogo(false);
+    resetFileInput();
+    onChange({ logoFile: null });
+  }, [onChange, resetFileInput]);
+
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -200,8 +253,8 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
               <span className="text-sm text-[#e6e9f7] truncate flex-1">{appearance.logoFile.name}</span>
               <button
                 type="button"
-                onClick={() => onChange({ logoFile: null })}
-                className="text-xs text-violet-300 hover:text-rose-300 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded cursor-pointer transition-colors"
+                onClick={handleRemoveLogo}
+                className="min-h-[36px] px-2 text-xs text-violet-300 hover:text-rose-300 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded cursor-pointer transition-colors"
               >
                 Remove
               </button>
@@ -215,6 +268,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
               }`}
               tabIndex={0}
               role="button"
+              aria-describedby={logoError ? 'logo-upload-error logo-upload-hint' : 'logo-upload-hint'}
               onClick={() => fileInputRef.current?.click()}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -231,26 +285,41 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 e.preventDefault();
                 setIsDragging(false);
                 const file = e.dataTransfer.files[0];
-                if (file && file.type.startsWith('image/')) {
-                  onChange({ logoFile: file });
-                }
+                void handleLogoFile(file);
               }}
             >
               <Image className={`h-8 w-8 ${isDragging ? 'text-violet-300' : 'text-violet-400/65'}`} />
-              <span className="text-sm text-center">Drop an image here or click to browse</span>
+              <span className="text-sm text-center">
+                {isValidatingLogo ? 'Validating image...' : 'Drop an image here or click to browse'}
+              </span>
             </div>
           )}
           <input
             ref={fileInputRef}
             id="logo-file"
             type="file"
-            accept="image/*"
+            accept={LOGO_FILE_ACCEPT}
+            aria-describedby={logoError ? 'logo-upload-error logo-upload-hint' : 'logo-upload-hint'}
             className="sr-only"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) onChange({ logoFile: file });
+              void handleLogoFile(file);
             }}
           />
+          <p id="logo-upload-hint" className="text-xs text-neu-text-muted">
+            PNG, JPG, WebP, or GIF • Max {MAX_MB} MB, up to {MAX_LOGO_DIMENSION}×{MAX_LOGO_DIMENSION}px
+          </p>
+
+          {logoError && (
+            <p
+              id="logo-upload-error"
+              role="alert"
+              aria-live="polite"
+              className="text-xs font-medium cyber-error-banner px-3 py-2 rounded-xl"
+            >
+              {logoError}
+            </p>
+          )}
 
           {appearance.logoFile && (
             <Slider

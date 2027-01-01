@@ -13,6 +13,8 @@ export interface QRExportState {
   filename: string | null;
 }
 
+const MAX_FILENAME_BASE_LENGTH = 64;
+
 export function sanitizeFilename(name: string): string {
   return name
     .replace(/[^a-zA-Z0-9-_]/g, '-')
@@ -21,10 +23,17 @@ export function sanitizeFilename(name: string): string {
     .toLowerCase();
 }
 
-export function generateSafeFilename(base: string, format: QRExportFormat): string {
-  const sanitizedBase = sanitizeFilename(base || 'qr-code');
+export function generateSafeFilenameStem(base: string): string {
+  const sanitized = sanitizeFilename(base || '')
+    .slice(0, MAX_FILENAME_BASE_LENGTH)
+    .replace(/-+$/g, '');
+  const safeBase = sanitized || 'qr-code';
   const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-  return `${sanitizedBase}-${timestamp}.${format}`;
+  return `${safeBase}-${timestamp}`;
+}
+
+export function generateSafeFilename(base: string, format: QRExportFormat): string {
+  return `${generateSafeFilenameStem(base)}.${format}`;
 }
 
 export function getExportLabel(status: QRExportStatus): string {

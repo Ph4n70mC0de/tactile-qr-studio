@@ -333,4 +333,39 @@ describe('validateExport', () => {
     const results = validateExport(appearance, basePayload, 'png');
     expect(results.some(m => m.code === 'logo_export')).toBe(true);
   });
+
+  it('blocks export when UTF-8 payload exceeds ECC capacity', () => {
+    const appearance: QRAppearance = { ...defaultAppearance, errorCorrectionLevel: 'H' };
+    // Each emoji is 4 UTF-8 bytes; 400 emojis = 1600 bytes > 1273 bytes (ECC H max)
+    const emojiPayload: Payload = { type: 'text', text: '🚀'.repeat(400) };
+    const results = validateExport(appearance, emojiPayload, 'png');
+    expect(results.some(m => m.code === 'export_exceeds_capacity' && m.severity === 'error')).toBe(true);
+  });
+});
+
+describe('Hardened URL & UTF-8 byte-mode reliability rules', () => {
+  it('rejects malformed scheme-less URLs, spaces, control chars, and extra schemes', () => {
+    expect(validateUrl('hello world').isValid).toBe(false);
+    expect(validateUrl('not-a-domain').isValid).toBe(false);
+    expect(validateUrl('https://example.com/\r\nfoo').isValid).toBe(false);
+    expect(validateUrl('blob:https://example.com/uuid').isValid).toBe(false);
+    expect(validateUrl('sms:12345').isValid).toBe(false);
+  });
+
+  it('reports error when multi-byte UTF-8 payload exceeds selected ECC capacity', () => {
+    const appearance: QRAppearance = { ...defaultAppearance, errorCorrectionLevel: 'H' };
+    const emojiPayload: Payload = { type: 'text', text: '🚀'.repeat(400) };
+    const results = validateAppearance(appearance, emojiPayload);
+    expect(results.some(m => m.code === 'payload_exceeds_capacity' && m.severity === 'error')).toBe(true);
+  });
+
+  it('emits an info advisory for high-contrast inverted (light-on-dark) QR codes', () => {
+    const appearance: QRAppearance = {
+      ...defaultAppearance,
+      foregroundColor: '#d8b4fe',
+      backgroundColor: '#121324',
+    };
+    const results = validateAppearance(appearance, { type: 'url', url: 'https://example.com' });
+    expect(results.some(m => m.code === 'inverted_colors' && m.severity === 'info')).toBe(true);
+  });
 });

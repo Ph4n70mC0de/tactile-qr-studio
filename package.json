@@ -16,24 +16,23 @@
     "clean": "rimraf dist"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.14",
-    "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
     "lucide-react": "^0.546.0",
     "qr-code-styling": "^1.9.2",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "tailwind-merge": "^3.7.0",
-    "vite": "^6.2.3"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
+    "@tailwindcss/vite": "^4.1.14",
     "@testing-library/jest-dom": "^6.10.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.7",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.0.4",
     "@vitest/ui": "^5.0.0",
     "axe-core": "^4.13.0",
     "eslint": "^9.18.0",
@@ -42,10 +41,12 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.0.0",
     "happy-dom": "^20.0.0",
+    "jsqr": "^1.4.0",
     "rimraf": "^6.0.0",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "typescript-eslint": "^8.19.0",
+    "vite": "^6.2.3",
     "vitest": "^5.0.0"
   },
   "allowScripts": {
