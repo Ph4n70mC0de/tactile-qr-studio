@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { QRAppearance } from '../types';
 import { Label } from './ui/Label';
 import { Slider } from './ui/Slider';
@@ -18,6 +18,26 @@ interface QRAppearanceFormProps {
 export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prevLogoPreviewRef = useRef<string | null>(null);
+
+  const logoPreviewUrl = useMemo(() => {
+    if (!appearance.logoFile) return null;
+    return URL.createObjectURL(appearance.logoFile);
+  }, [appearance.logoFile]);
+
+  useEffect(() => {
+    const prev = prevLogoPreviewRef.current;
+    if (prev && prev !== logoPreviewUrl) {
+      URL.revokeObjectURL(prev);
+    }
+    prevLogoPreviewRef.current = logoPreviewUrl;
+
+    return () => {
+      if (prevLogoPreviewRef.current) {
+        URL.revokeObjectURL(prevLogoPreviewRef.current);
+      }
+    };
+  }, [logoPreviewUrl]);
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -170,10 +190,10 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
 
         <div className="space-y-3">
           <Label htmlFor="logo-file">Center Logo (Optional)</Label>
-          {appearance.logoFile ? (
+          {appearance.logoFile && logoPreviewUrl ? (
             <div className="flex items-center gap-4 rounded-xl bg-[#121423] px-4 py-3 shadow-neu-pressed-sm border border-violet-400/25">
               <img
-                src={URL.createObjectURL(appearance.logoFile)}
+                src={logoPreviewUrl}
                 alt="Logo preview"
                 className="h-10 w-10 rounded-lg object-cover border border-violet-300/25"
               />

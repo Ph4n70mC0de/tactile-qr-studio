@@ -73,55 +73,54 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
             {/* Top traveling neon beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-[3px] inset-x-4 h-[7px] overflow-hidden"
+              className="pointer-events-none absolute -top-3.5 inset-x-6 h-7 flex items-center justify-center"
             >
-              <span className="cyber-beam-x block mx-auto mt-[2px] w-[58%] h-[1px] bg-gradient-to-r from-transparent via-violet-200 to-transparent" />
-              <span className="cyber-beam-x block mx-auto -mt-[3px] w-[38%] h-[5px] bg-gradient-to-r from-transparent via-purple-500/80 to-transparent blur-[4px]" />
+              <div className="cyber-beam-x relative w-[64%] h-full">
+                <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-violet-200 to-transparent" />
+                <span className="absolute left-[14%] right-[14%] top-1/2 -translate-y-1/2 h-[8px] rounded-full bg-gradient-to-r from-transparent via-purple-500/80 to-transparent blur-[6px]" />
+              </div>
             </div>
 
             {/* Bottom traveling neon beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[3px] inset-x-4 h-[7px] overflow-hidden"
+              className="pointer-events-none absolute -bottom-3.5 inset-x-6 h-7 flex items-center justify-center"
             >
-              <span
-                className="cyber-beam-x block mx-auto mt-[2px] w-[52%] h-[1px] bg-gradient-to-r from-transparent via-fuchsia-300/95 to-transparent"
+              <div
+                className="cyber-beam-x relative w-[58%] h-full"
                 style={{ animationDelay: "1.8s", animationDirection: "reverse" }}
-              />
-              <span
-                className="cyber-beam-x block mx-auto -mt-[3px] w-[34%] h-[5px] bg-gradient-to-r from-transparent via-violet-500/75 to-transparent blur-[4px]"
-                style={{ animationDelay: "1.8s", animationDirection: "reverse" }}
-              />
+              >
+                <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-fuchsia-300/95 to-transparent" />
+                <span className="absolute left-[16%] right-[16%] top-1/2 -translate-y-1/2 h-[8px] rounded-full bg-gradient-to-r from-transparent via-violet-500/75 to-transparent blur-[6px]" />
+              </div>
             </div>
 
             {/* Left traveling neon beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-[3px] inset-y-4 w-[7px] overflow-hidden"
+              className="pointer-events-none absolute -left-3.5 inset-y-6 w-7 flex items-center justify-center"
             >
-              <span
-                className="cyber-beam-y block my-auto ml-[2px] h-[44%] w-[1px] bg-gradient-to-b from-transparent via-purple-300/90 to-transparent relative top-[28%]"
+              <div
+                className="cyber-beam-y relative h-[52%] w-full"
                 style={{ animationDelay: "0.9s" }}
-              />
-              <span
-                className="cyber-beam-y block my-auto -mt-[34%] h-[28%] w-[5px] bg-gradient-to-b from-transparent via-purple-500/65 to-transparent blur-[4px] relative top-[28%]"
-                style={{ animationDelay: "0.9s" }}
-              />
+              >
+                <span className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-gradient-to-b from-transparent via-purple-300/90 to-transparent" />
+                <span className="absolute top-[16%] bottom-[16%] left-1/2 -translate-x-1/2 w-[8px] rounded-full bg-gradient-to-b from-transparent via-purple-500/70 to-transparent blur-[6px]" />
+              </div>
             </div>
 
             {/* Right traveling neon beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-[3px] inset-y-4 w-[7px] overflow-hidden"
+              className="pointer-events-none absolute -right-3.5 inset-y-6 w-7 flex items-center justify-center"
             >
-              <span
-                className="cyber-beam-y block my-auto ml-[3px] h-[46%] w-[1px] bg-gradient-to-b from-transparent via-violet-200/90 to-transparent relative top-[27%]"
+              <div
+                className="cyber-beam-y relative h-[54%] w-full"
                 style={{ animationDelay: "2.4s", animationDirection: "reverse" }}
-              />
-              <span
-                className="cyber-beam-y block my-auto -mt-[34%] h-[30%] w-[5px] bg-gradient-to-b from-transparent via-fuchsia-500/60 to-transparent blur-[4px] relative top-[27%]"
-                style={{ animationDelay: "2.4s", animationDirection: "reverse" }}
-              />
+              >
+                <span className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-gradient-to-b from-transparent via-violet-200/90 to-transparent" />
+                <span className="absolute top-[14%] bottom-[14%] left-1/2 -translate-x-1/2 w-[8px] rounded-full bg-gradient-to-b from-transparent via-fuchsia-500/65 to-transparent blur-[6px]" />
+              </div>
             </div>
           </>
         )}

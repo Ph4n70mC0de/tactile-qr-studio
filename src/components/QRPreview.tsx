@@ -85,7 +85,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
 
   const options = useMemo(() => buildOptions(data, appearance, logoImage), [data, appearance, logoImage]);
   const isValid = useMemo(() => Boolean(data && data.trim().length > 0), [data]);
-  const lockKey = `${isValid}-${data}-${appearance.moduleStyle}-${appearance.finderStyle}-${appearance.foregroundColor}`;
+  const lockKey = `${isValid}-${appearance.moduleStyle}-${appearance.finderStyle}-${appearance.foregroundColor}`;
 
   const handleStagePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const stage = tiltRef.current;
@@ -135,19 +135,15 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
     } else {
       qrCode.current.update(options);
     }
+  }, [options]);
 
+  useEffect(() => {
+    const container = ref.current;
     return () => {
       if (container) {
         container.innerHTML = '';
       }
-    };
-  }, [options]);
-
-  useEffect(() => {
-    return () => {
-      if (qrCode.current) {
-        qrCode.current = null;
-      }
+      qrCode.current = null;
     };
   }, []);
 
@@ -182,7 +178,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
           {/* Outer precision tick-marked compass ring */}
           <g
             style={{
-              transformOrigin: '180px 180px',
+              transformOrigin: 'center',
+              transformBox: 'fill-box',
               animation: 'cyber-orbit-cw 46s linear infinite',
             }}
           >
@@ -205,7 +202,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
           {/* Middle segmented lavender arc ring */}
           <g
             style={{
-              transformOrigin: '180px 180px',
+              transformOrigin: 'center',
+              transformBox: 'fill-box',
               animation: 'cyber-orbit-ccw 30s linear infinite',
             }}
           >
@@ -216,7 +214,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
           {/* Inner glowing dashed energy ring */}
           <g
             style={{
-              transformOrigin: '180px 180px',
+              transformOrigin: 'center',
+              transformBox: 'fill-box',
               animation: 'cyber-orbit-cw 22s linear infinite',
             }}
           >
@@ -313,7 +312,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
                 opacity="0.36"
                 strokeDasharray="6 6"
                 style={{
-                  transformOrigin: '140px 140px',
+                  transformOrigin: 'center',
+                  transformBox: 'fill-box',
                   animation: 'cyber-orbit-ccw 18s linear infinite',
                 }}
               />
@@ -349,7 +349,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
         {/* Animated live QR container */}
         <div
           ref={ref}
-          className={`relative z-10 w-full h-full p-5 items-center justify-center [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:w-auto [&>svg]:h-auto [&>svg]:rounded-lg [&>svg]:shadow-[0_0_24px_rgba(139,92,246,0.22)] ${isValid ? 'flex cyber-panel-in' : 'hidden'}`}
+          className={`relative z-10 w-full h-full p-5 items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:block [&>svg]:rounded-lg [&>svg]:shadow-[0_0_24px_rgba(139,92,246,0.22)] ${isValid ? 'flex cyber-panel-in' : 'hidden'}`}
         />
 
         {/* Empty state message */}
@@ -370,8 +370,8 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
         >
           <div className="cyber-scanline-beam absolute inset-x-0 top-0 h-full">
             <div className="relative w-full">
-              <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-fuchsia-100 to-transparent shadow-[0_0_14px_2px_rgba(192,132,252,0.95),0_0_28px_4px_rgba(168,85,247,0.7)]" />
-              <div className="h-12 w-full -mt-6 bg-gradient-to-b from-transparent via-purple-500/32 to-transparent blur-[3px]" />
+              <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-fuchsia-100 to-transparent shadow-[0_0_16px_2px_rgba(216,180,254,0.95),0_0_32px_5px_rgba(168,85,247,0.75)]" />
+              <div className="h-14 w-full -mt-7 bg-gradient-to-b from-transparent via-fuchsia-500/30 to-transparent blur-[4px]" />
             </div>
           </div>
         </div>

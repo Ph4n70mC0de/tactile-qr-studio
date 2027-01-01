@@ -154,14 +154,14 @@ export default function App() {
         <div
           className="absolute -top-36 -left-32 w-[520px] h-[520px] rounded-full blur-[120px]"
           style={{
-            background: 'radial-gradient(circle, rgba(124,58,237,0.36) 0%, rgba(76,29,149,0.14) 55%, transparent 75%)',
+            background: 'radial-gradient(circle, rgba(124,58,237,0.44) 0%, rgba(76,29,149,0.16) 55%, transparent 75%)',
             animation: 'cyber-orb-drift 16s ease-in-out infinite',
           }}
         />
         <div
           className="absolute -bottom-44 -right-28 w-[560px] h-[560px] rounded-full blur-[130px]"
           style={{
-            background: 'radial-gradient(circle, rgba(147,51,234,0.3) 0%, rgba(88,28,135,0.12) 55%, transparent 75%)',
+            background: 'radial-gradient(circle, rgba(147,51,234,0.36) 0%, rgba(88,28,135,0.14) 55%, transparent 75%)',
             animation: 'cyber-orb-drift 20s ease-in-out infinite reverse',
           }}
         />
@@ -418,7 +418,11 @@ export default function App() {
               </Card>
             )}
 
-            <Card glow className="p-6 space-y-4">
+            <Card className="p-6 space-y-4">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-[1px] left-1/2 -translate-x-1/2 w-[48%] h-[1px] bg-gradient-to-r from-transparent via-violet-300/80 to-transparent"
+              />
               <h3 className="font-semibold text-center text-[#eef0ff] tracking-wide">Export Code</h3>
               <div className="grid grid-cols-2 gap-4">
                 <Button
