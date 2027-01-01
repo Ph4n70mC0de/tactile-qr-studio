@@ -3,6 +3,7 @@ import { useQREditor } from './hooks/useQREditor';
 import { QRPreview } from './components/QRPreview';
 import { QRContentForm } from './components/QRContentForm';
 import { QRAppearanceForm } from './components/QRAppearanceForm';
+import { GitHubStarBadge } from './components/GitHubStarBadge';
 import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
 import { PRESETS } from './lib/presets';
@@ -184,6 +185,8 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <GitHubStarBadge />
+
             <div
               role="status"
               aria-live="polite"
