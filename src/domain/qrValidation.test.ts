@@ -204,7 +204,7 @@ describe('validatePayload', () => {
   });
 
   it('validates phone payload', () => {
-    expect(validatePayload({ type: 'phone', phone: '+15551234567' }).isValid).toBe(true);
+    expect(validatePayload({ type: 'phone', phone: '09123456789' }).isValid).toBe(true);
     expect(validatePayload({ type: 'phone', phone: '' }).isValid).toBe(false);
   });
 

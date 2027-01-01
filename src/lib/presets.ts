@@ -78,5 +78,44 @@ export const PRESETS: QRPreset[] = [
       errorCorrectionLevel: 'Q',
       logoFile: null,
     }
+  },
+  {
+    id: 'neon-violet',
+    name: 'Neon Violet',
+    appearance: {
+      foregroundColor: '#d8b4fe',
+      backgroundColor: '#121324',
+      transparentBackground: false,
+      moduleStyle: 'rounded',
+      finderStyle: 'extra-rounded',
+      errorCorrectionLevel: 'Q',
+      logoFile: null,
+    }
+  },
+  {
+    id: 'cyber-amethyst',
+    name: 'Cyber Amethyst',
+    appearance: {
+      foregroundColor: '#5b21b6',
+      backgroundColor: '#f5f3ff',
+      transparentBackground: false,
+      moduleStyle: 'dots',
+      finderStyle: 'extra-rounded',
+      errorCorrectionLevel: 'Q',
+      logoFile: null,
+    }
+  },
+  {
+    id: 'midnight-pulse',
+    name: 'Midnight Pulse',
+    appearance: {
+      foregroundColor: '#f0abfc',
+      backgroundColor: '#161129',
+      transparentBackground: false,
+      moduleStyle: 'dots',
+      finderStyle: 'dot',
+      errorCorrectionLevel: 'H',
+      logoFile: null,
+    }
   }
 ];

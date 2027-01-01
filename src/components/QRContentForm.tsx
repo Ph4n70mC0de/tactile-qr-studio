@@ -34,8 +34,8 @@ const MAX_EMAIL_BODY = 1000;
 const MAX_WIFI_PASSWORD = 63;
 
 function charHintClass(current: number, max: number): string {
-  if (current >= max) return 'text-red-500';
-  if (current >= max * 0.8) return 'text-amber-500';
+  if (current >= max) return 'text-rose-400';
+  if (current >= max * 0.8) return 'text-amber-300';
   return 'text-neu-text-muted';
 }
 
@@ -47,7 +47,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
     const textHintId = 'text-char-count';
     return (
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="text-input">Plain Text</Label>
           <Textarea
             id="text-input"
@@ -56,7 +56,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             aria-invalid={charCount === 0}
             aria-describedby={charCount > 0 ? textHintId : undefined}
             onChange={(e) => onChange({ ...payload, text: e.target.value })}
-            />
+          />
           {charCount > 0 && (
             <p id={textHintId} className={`text-xs ${charHintClass(charCount, MAX_TEXT_LENGTH)}`} aria-live="polite">
               {charCount}/{MAX_TEXT_LENGTH} characters
@@ -74,7 +74,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
     const urlErrorId = 'url-error';
     return (
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="url-input">Website URL</Label>
           <Input
             id="url-input"
@@ -91,7 +91,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             </p>
           )}
           {unsupportedProtocol && (
-            <p id={urlErrorId} className="text-xs text-red-500" role="alert">
+            <p id={urlErrorId} className="text-xs text-rose-400" role="alert">
               Unsupported protocol. Only HTTP and HTTPS URLs are accepted.
             </p>
           )}
@@ -107,7 +107,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
     const bodyHintId = 'email-body-count';
     return (
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="email-input">Email Address</Label>
           <Input
             id="email-input"
@@ -117,10 +117,10 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             onChange={(e) => onChange({ ...payload, email: e.target.value })}
           />
           {payload.email && payload.email.trim().toLowerCase().endsWith('@gmail.com') && (
-            <p className="text-xs text-neu-text-muted">Gmail address detected</p>
+            <p className="text-xs text-violet-300/85">Gmail address detected</p>
           )}
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="subject-input">Subject (Optional)</Label>
           <Input
             id="subject-input"
@@ -137,7 +137,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             </p>
           )}
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="body-input">Body (Optional)</Label>
           <Textarea
             id="body-input"
@@ -159,7 +159,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
   if (payload.type === 'phone') {
     return (
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="phone-input">Phone Number</Label>
           <Input
             id="phone-input"
@@ -186,7 +186,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
     const specialCharsId = 'wifi-password-special';
     return (
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="wifi-ssid">Network Name (SSID)</Label>
           <Input
             id="wifi-ssid"
@@ -203,7 +203,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             </p>
           )}
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Label htmlFor="wifi-password">Password</Label>
           <div className="relative">
             <Input
@@ -225,7 +225,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neu-text-muted hover:text-neu-text"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neu-text-muted hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-md p-0.5 transition-colors cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
@@ -243,12 +243,12 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             </p>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2.5">
             <Label htmlFor="wifi-encryption">Encryption</Label>
             <select
               id="wifi-encryption"
-              className="flex w-full rounded-xl bg-neu-base px-4 py-3 text-sm text-neu-text shadow-neu-pressed neu-border outline-none focus:ring-2 focus:ring-neu-accent/50"
+              className="flex w-full rounded-xl px-4 py-3 text-sm cyber-input outline-none transition-all duration-200 cursor-pointer"
               value={payload.encryption}
               onChange={(e) => onChange({
                 ...payload,
@@ -256,20 +256,20 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
                 password: e.target.value === 'nopass' ? '' : (payload.password ?? ''),
               })}
             >
-              <option value="WPA">WPA/WPA2</option>
-              <option value="WEP">WEP</option>
-              <option value="nopass">None</option>
+              <option value="WPA" className="bg-[#161829] text-slate-100">WPA/WPA2</option>
+              <option value="WEP" className="bg-[#161829] text-slate-100">WEP</option>
+              <option value="nopass" className="bg-[#161829] text-slate-100">None</option>
             </select>
           </div>
           <div className="space-y-2 flex flex-col justify-end">
-            <label className="flex items-center space-x-2 cursor-pointer pt-2">
+            <label className="flex items-center space-x-2.5 cursor-pointer py-2.5">
               <input
                 type="checkbox"
-                className="w-5 h-5 rounded bg-neu-base shadow-neu-pressed border-none text-neu-accent focus:ring-neu-accent"
+                className="w-4 h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
                 checked={payload.hidden}
                 onChange={(e) => onChange({ ...payload, hidden: e.target.checked })}
               />
-              <span className="text-sm font-medium text-neu-text">Hidden Network</span>
+              <span className="text-sm font-medium text-[#d8dcf0]">Hidden Network</span>
             </label>
           </div>
         </div>

@@ -20,21 +20,23 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
   const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="space-y-3">
           <Label htmlFor="fg-color">Foreground Color</Label>
           <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-full shadow-neu neu-border overflow-hidden shrink-0">
+            <div className="relative w-11 h-11 rounded-full bg-[#1a1c30] shadow-neu-sm border border-violet-300/25 hover:border-violet-400/65 hover:shadow-[0_0_16px_rgba(168,85,247,0.35)] transition-all overflow-hidden shrink-0">
               <input
                 id="fg-color"
                 type="color"
                 value={appearance.foregroundColor}
                 onChange={(e) => onChange({ foregroundColor: e.target.value })}
                 aria-label="Foreground color"
-                className="absolute inset-[-10px] w-16 h-16 cursor-pointer"
+                className="absolute inset-[-10px] w-16 h-16 cursor-pointer bg-transparent"
               />
             </div>
-            <span className="text-sm text-neu-text-muted uppercase font-mono">{appearance.foregroundColor}</span>
+            <span className="text-xs text-[#c7cde8] uppercase font-mono bg-[#121423] border border-violet-300/15 px-2.5 py-1 rounded-lg">
+              {appearance.foregroundColor}
+            </span>
           </div>
         </div>
 
@@ -42,7 +44,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
           <Label htmlFor="bg-color">Background Color</Label>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-full shadow-neu neu-border overflow-hidden shrink-0">
+              <div className="relative w-11 h-11 rounded-full bg-[#1a1c30] shadow-neu-sm border border-violet-300/25 hover:border-violet-400/65 hover:shadow-[0_0_16px_rgba(168,85,247,0.35)] transition-all overflow-hidden shrink-0">
                 <input
                   id="bg-color"
                   type="color"
@@ -50,25 +52,27 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                   onChange={(e) => onChange({ backgroundColor: e.target.value })}
                   disabled={appearance.transparentBackground}
                   aria-label="Background color"
-                  className="absolute inset-[-10px] w-16 h-16 cursor-pointer disabled:opacity-50"
+                  className="absolute inset-[-10px] w-16 h-16 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-transparent"
                 />
               </div>
-              <span className="text-sm text-neu-text-muted uppercase font-mono">{appearance.backgroundColor}</span>
+              <span className="text-xs text-[#c7cde8] uppercase font-mono bg-[#121423] border border-violet-300/15 px-2.5 py-1 rounded-lg">
+                {appearance.backgroundColor}
+              </span>
             </div>
-            <label className="flex items-center space-x-2 cursor-pointer mt-1">
+            <label className="flex items-center space-x-2.5 cursor-pointer mt-1">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded bg-neu-base shadow-neu-pressed border-none text-neu-accent focus:ring-neu-accent"
+                className="w-4 h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
                 checked={appearance.transparentBackground}
                 onChange={(e) => onChange({ transparentBackground: e.target.checked })}
               />
-              <span className="text-sm text-neu-text">Transparent</span>
+              <span className="text-sm text-[#d8dcf0]">Transparent</span>
             </label>
           </div>
         </div>
       </div>
 
-      <div className="h-px bg-neu-dark/10 w-full" />
+      <div className="h-px bg-gradient-to-r from-transparent via-violet-300/18 to-transparent w-full" />
 
       <div className="space-y-6">
         <Slider
@@ -93,12 +97,12 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
         />
       </div>
 
-      <div className="h-px bg-neu-dark/10 w-full" />
+      <div className="h-px bg-gradient-to-r from-transparent via-violet-300/18 to-transparent w-full" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-3">
           <Label>Pixel Style</Label>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Module style">
+          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Module style">
             {(['square', 'dots', 'rounded'] as const).map(style => (
               <button
                 key={style}
@@ -106,10 +110,10 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 role="radio"
                 aria-checked={appearance.moduleStyle === style}
                 onClick={() => onChange({ moduleStyle: style })}
-                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none
+                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                   ${appearance.moduleStyle === style
-                    ? 'shadow-neu-pressed text-neu-accent font-medium neu-border'
-                    : 'shadow-neu hover:shadow-neu-hover text-neu-text neu-border'}`}
+                    ? 'cyber-pill-active font-semibold'
+                    : 'cyber-button'}`}
               >
                 {style}
               </button>
@@ -118,7 +122,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
         </div>
         <div className="space-y-3">
           <Label>Corner Style</Label>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Corner style">
+          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Corner style">
             {(['square', 'dot', 'extra-rounded'] as const).map(style => (
               <button
                 key={style}
@@ -126,10 +130,10 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 role="radio"
                 aria-checked={appearance.finderStyle === style}
                 onClick={() => onChange({ finderStyle: style })}
-                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none
+                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                   ${appearance.finderStyle === style
-                    ? 'shadow-neu-pressed text-neu-accent font-medium neu-border'
-                    : 'shadow-neu hover:shadow-neu-hover text-neu-text neu-border'}`}
+                    ? 'cyber-pill-active font-semibold'
+                    : 'cyber-button'}`}
               >
                 {style === 'extra-rounded' ? 'Rounded' : style}
               </button>
@@ -138,12 +142,12 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
         </div>
       </div>
 
-      <div className="h-px bg-neu-dark/10 w-full" />
+      <div className="h-px bg-gradient-to-r from-transparent via-violet-300/18 to-transparent w-full" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-3">
           <Label>Error Correction</Label>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Error correction level">
+          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Error correction level">
             {(['L', 'M', 'Q', 'H'] as const).map(level => (
               <button
                 key={level}
@@ -152,10 +156,10 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 aria-checked={appearance.errorCorrectionLevel === level}
                 title={`Level ${level}`}
                 onClick={() => onChange({ errorCorrectionLevel: level })}
-                className={`w-10 h-10 rounded-xl text-sm font-medium transition-all duration-200 outline-none flex items-center justify-center
+                className={`w-10 h-10 rounded-xl text-sm font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center cursor-pointer
                   ${appearance.errorCorrectionLevel === level
-                    ? 'shadow-neu-pressed text-neu-accent neu-border'
-                    : 'shadow-neu hover:shadow-neu-hover text-neu-text neu-border'}`}
+                    ? 'cyber-pill-active'
+                    : 'cyber-button'}`}
               >
                 {level}
               </button>
@@ -167,25 +171,27 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
         <div className="space-y-3">
           <Label htmlFor="logo-file">Center Logo (Optional)</Label>
           {appearance.logoFile ? (
-            <div className="flex items-center gap-4 rounded-xl bg-neu-base px-4 py-3 shadow-neu-pressed neu-border">
+            <div className="flex items-center gap-4 rounded-xl bg-[#121423] px-4 py-3 shadow-neu-pressed-sm border border-violet-400/25">
               <img
                 src={URL.createObjectURL(appearance.logoFile)}
                 alt="Logo preview"
-                className="h-10 w-10 rounded object-cover"
+                className="h-10 w-10 rounded-lg object-cover border border-violet-300/25"
               />
-              <span className="text-sm text-neu-text truncate flex-1">{appearance.logoFile.name}</span>
+              <span className="text-sm text-[#e6e9f7] truncate flex-1">{appearance.logoFile.name}</span>
               <button
                 type="button"
                 onClick={() => onChange({ logoFile: null })}
-                className="text-xs text-neu-text-muted hover:text-neu-text underline"
+                className="text-xs text-violet-300 hover:text-rose-300 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded cursor-pointer transition-colors"
               >
                 Remove
               </button>
             </div>
           ) : (
             <div
-              className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-neu-base px-4 py-6 neu-border cursor-pointer transition-colors ${
-                isDragging ? 'shadow-neu-pressed text-neu-accent' : 'shadow-neu-pressed hover:shadow-neu-hover'
+              className={`flex flex-col items-center justify-center gap-2 rounded-xl px-4 py-6 cursor-pointer transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 border border-dashed ${
+                isDragging
+                  ? 'bg-violet-500/15 border-violet-400 text-violet-200 shadow-[0_0_24px_rgba(168,85,247,0.3)]'
+                  : 'bg-[#121423]/90 border-violet-400/30 hover:border-violet-400/60 hover:bg-[#16192c] shadow-neu-pressed-sm text-neu-text-muted'
               }`}
               tabIndex={0}
               role="button"
@@ -210,8 +216,8 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 }
               }}
             >
-              <Image className="h-8 w-8 text-neu-text-muted" />
-              <span className="text-sm text-neu-text-muted">Drop an image here or click to browse</span>
+              <Image className={`h-8 w-8 ${isDragging ? 'text-violet-300' : 'text-violet-400/65'}`} />
+              <span className="text-sm text-center">Drop an image here or click to browse</span>
             </div>
           )}
           <input
@@ -240,7 +246,6 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
           )}
         </div>
       </div>
-
     </div>
   );
 }

@@ -108,9 +108,9 @@ describe('QRContentForm', () => {
       render(<QRContentForm payload={payload} onChange={onChange} />);
 
       const input = screen.getByLabelText('Phone Number');
-      fireEvent.change(input, { target: { value: '09123456789' } });
+      fireEvent.change(input, { target: { value: '09987654321' } });
 
-      expect(onChange).toHaveBeenCalledWith({ type: 'phone', phone: '09123456789' });
+      expect(onChange).toHaveBeenCalledWith({ type: 'phone', phone: '09987654321' });
     });
 
     it('strips non-digit characters from phone input', () => {

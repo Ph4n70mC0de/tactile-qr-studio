@@ -7,17 +7,17 @@ import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
 import { PRESETS } from './lib/presets';
 import { ContentType } from './types';
-import { Download, AlertTriangle, Settings, Image as ImageIcon, Type, Link, Mail, Phone, Wifi } from 'lucide-react';
+import { Download, RotateCcw, AlertTriangle, Settings, Image as ImageIcon, Type, Link, Mail, Phone, Wifi } from 'lucide-react';
 import QRCodeStyling from 'qr-code-styling';
 import { validatePayload, validateAppearance, validateExport } from './domain/qrValidation';
 import { generateSafeFilename } from './domain/qrExport';
 
 const TYPE_ICONS: Record<ContentType, React.ReactNode> = {
-  text: <Type className="w-5 h-5" />,
-  url: <Link className="w-5 h-5" />,
-  email: <Mail className="w-5 h-5" />,
-  phone: <Phone className="w-5 h-5" />,
-  wifi: <Wifi className="w-5 h-5" />,
+  text: <Type className="w-4 h-4" />,
+  url: <Link className="w-4 h-4" />,
+  email: <Mail className="w-4 h-4" />,
+  phone: <Phone className="w-4 h-4" />,
+  wifi: <Wifi className="w-4 h-4" />,
 };
 
 export default function App() {
@@ -28,7 +28,8 @@ export default function App() {
     updatePayload,
     changeType,
     updateAppearance,
-    applyPreset
+    applyPreset,
+    reset
   } = useQREditor();
 
   const qrRef = useRef<QRCodeStyling | null>(null);
@@ -48,6 +49,8 @@ export default function App() {
   const appearanceMessages = useMemo(() => {
     return validateAppearance(appearance, payload);
   }, [appearance, payload]);
+
+  const isSignalLocked = Boolean(payloadString && payloadValid);
 
   const handleDownload = useCallback(async (extension: 'png' | 'svg') => {
     if (!qrRef.current) return;
@@ -82,6 +85,12 @@ export default function App() {
     setExportError(null);
     void handleDownload(format);
   };
+
+  const handleReset = useCallback(() => {
+    reset();
+    setExportStatus('idle');
+    setExportError(null);
+  }, [reset]);
 
   const tabs = useMemo(() => [
     { id: 'content' as const, label: 'Content', icon: <Type className="w-4 h-4" /> },
@@ -131,49 +140,135 @@ export default function App() {
   const isExportDisabled = !payloadString || !payloadValid || exportStatus === 'exporting';
 
   return (
-    <div className="min-h-screen bg-neu-base py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-neu-accent/30 text-neu-text">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-neu-base cyber-grid-bg py-10 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans text-neu-text">
+      {/* Ambient background plasma glow orbs & diagonal aurora sweep */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute -top-24 -left-1/4 w-[150%] h-[420px] blur-[100px]"
+          style={{
+            background: 'linear-gradient(90deg, transparent 10%, rgba(124,58,237,0.16) 45%, rgba(192,132,252,0.12) 60%, transparent 90%)',
+            animation: 'cyber-ambient-sweep 18s ease-in-out infinite',
+          }}
+        />
+        <div
+          className="absolute -top-36 -left-32 w-[520px] h-[520px] rounded-full blur-[120px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(124,58,237,0.36) 0%, rgba(76,29,149,0.14) 55%, transparent 75%)',
+            animation: 'cyber-orb-drift 16s ease-in-out infinite',
+          }}
+        />
+        <div
+          className="absolute -bottom-44 -right-28 w-[560px] h-[560px] rounded-full blur-[130px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(147,51,234,0.3) 0%, rgba(88,28,135,0.12) 55%, transparent 75%)',
+            animation: 'cyber-orb-drift 20s ease-in-out infinite reverse',
+          }}
+        />
+        <div
+          className="absolute top-[22%] right-[14%] w-[360px] h-[360px] rounded-full blur-[110px] opacity-45"
+          style={{
+            background: 'radial-gradient(circle, rgba(168,85,247,0.24) 0%, transparent 70%)',
+          }}
+        />
+      </div>
 
-        <header className="flex flex-col md:flex-row justify-between items-center gap-6">
+      <div className="relative z-10 max-w-6xl mx-auto space-y-8">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-neu-text">QR Studio</h1>
-            <p className="text-neu-text-muted mt-1">Design and generate custom QR codes.</p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-r from-[#d8b4fe] via-[#a78bfa] to-[#9333ea] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(167,139,250,0.45)]">
+              Tactile QR Studio
+            </h1>
+            <p className="text-neu-text-muted mt-1.5 text-sm sm:text-base">
+              Design and generate custom QR codes.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-mono uppercase tracking-[0.14em] border backdrop-blur-md transition-all duration-300 ${
+                isSignalLocked
+                  ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200 shadow-[0_0_18px_rgba(16,185,129,0.18)]'
+                  : 'bg-[#17192b]/85 border-violet-400/35 text-violet-200 shadow-[0_0_16px_rgba(147,51,234,0.18)]'
+              }`}
+            >
+              <span aria-hidden="true" className="relative flex h-2 w-2">
+                <span
+                  className={`absolute inline-flex h-full w-full rounded-full cyber-status-ping ${
+                    isSignalLocked ? 'bg-emerald-400' : 'bg-violet-400'
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                    isSignalLocked ? 'bg-emerald-300' : 'bg-violet-300'
+                  }`}
+                />
+              </span>
+              {isSignalLocked ? 'Signal Locked' : 'Awaiting Payload'}
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleReset}
+              className="group gap-2 rounded-full"
+            >
+              <RotateCcw className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-rotate-180" />
+              Reset
+            </Button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-
-          <div className="lg:col-span-7 xl:col-span-8 space-y-8">
-
-            <Card className="flex flex-wrap gap-4 justify-center sm:justify-start p-4" role="tablist" ref={tabListRef}>
-              {tabs.map(tab => (
-                <button
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  aria-controls={`panel-${tab.id}`}
-                  tabIndex={activeTab === tab.id ? 0 : -1}
-                  onKeyDown={handleTabKeyDown}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-6 py-3 rounded-xl text-sm font-semibold capitalize transition-all duration-200 outline-none flex items-center gap-2 flex-1 sm:flex-none
-                    ${activeTab === tab.id
-                      ? 'shadow-neu-pressed text-neu-accent neu-border'
-                      : 'shadow-neu hover:shadow-neu-hover text-neu-text neu-border'}`}
-                >
-                  {tab.icon}
-                  {tab.label}
-                </button>
-              ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-7">
+            <Card
+              className="flex flex-wrap gap-3 sm:gap-4 justify-center sm:justify-start p-3 sm:p-4"
+              role="tablist"
+              ref={tabListRef}
+            >
+              {tabs.map(tab => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`tab-${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`panel-${tab.id}`}
+                    tabIndex={isActive ? 0 : -1}
+                    onKeyDown={handleTabKeyDown}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
+                      ${isActive ? 'cyber-tab-active' : 'cyber-button'}`}
+                  >
+                    {tab.icon}
+                    {tab.label}
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-[1px] left-1/2 -translate-x-1/2 w-[56%] h-[2px] rounded-full bg-gradient-to-r from-transparent via-fuchsia-300 to-transparent shadow-[0_0_10px_rgba(216,180,254,0.9)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </Card>
 
-            <Card className={`min-h-[500px]`} id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
+            <Card
+              glow
+              className="min-h-[460px] p-6 sm:p-8"
+              id={`panel-${activeTab}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${activeTab}`}
+              tabIndex={0}
+            >
               {activeTab === 'content' && (
-                <div className="space-y-8 animate-in fade-in duration-300">
+                <div className="space-y-8 cyber-panel-in">
                   <div>
-                    <h2 className="text-lg font-semibold mb-4">Content Type</h2>
-                    <div className="flex flex-wrap gap-4" role="radiogroup" aria-label="Content type">
+                    <h2 className="text-lg font-semibold text-[#eef0ff] mb-4">Content Type</h2>
+                    <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Content type">
                       {(Object.keys(TYPE_ICONS) as ContentType[]).map(type => (
                         <button
                           key={type}
@@ -181,10 +276,10 @@ export default function App() {
                           role="radio"
                           aria-checked={payload.type === type}
                           onClick={() => changeType(type)}
-                          className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium capitalize transition-all duration-200 outline-none
+                          className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-medium capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                             ${payload.type === type
-                              ? 'shadow-neu-pressed text-neu-accent neu-border'
-                              : 'shadow-neu hover:shadow-neu-hover text-neu-text neu-border'}`}
+                              ? 'cyber-pill-active font-semibold'
+                              : 'cyber-button'}`}
                         >
                           {TYPE_ICONS[type]}
                           <span className="hidden sm:inline">{type}</span>
@@ -193,16 +288,19 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="h-px bg-neu-dark/10 w-full" />
+                  <div className="h-px bg-gradient-to-r from-violet-300/18 via-violet-300/10 to-transparent w-full" />
 
                   <div>
-                    <h2 className="text-lg font-semibold mb-4">Payload</h2>
+                    <h2 className="text-lg font-semibold text-[#eef0ff] mb-4">Payload</h2>
                     <QRContentForm payload={payload} onChange={updatePayload} />
 
                     {payloadMessages.filter(m => m.severity === 'error').length > 0 && (
-                      <div className="mt-4 space-y-2" role="alert" aria-live="polite">
+                      <div className="mt-4 space-y-2.5" role="alert" aria-live="polite">
                         {payloadMessages.filter(m => m.severity === 'error').map(msg => (
-                          <p key={msg.code} className="text-sm text-red-600 bg-red-50/50 px-3 py-2 rounded-xl">
+                          <p
+                            key={msg.code}
+                            className="text-sm font-medium cyber-error-banner px-4 py-2.5 rounded-xl"
+                          >
                             {msg.message}
                           </p>
                         ))}
@@ -213,53 +311,97 @@ export default function App() {
               )}
 
               {activeTab === 'appearance' && (
-                <div className="space-y-6 animate-in fade-in duration-300">
-                  <h2 className="text-lg font-semibold">Appearance Settings</h2>
+                <div className="space-y-6 cyber-panel-in">
+                  <h2 className="text-lg font-semibold text-[#eef0ff]">Appearance Settings</h2>
                   <QRAppearanceForm appearance={appearance} onChange={updateAppearance} />
                 </div>
               )}
 
               {activeTab === 'presets' && (
-                <div className="space-y-6 animate-in fade-in duration-300">
-                  <h2 className="text-lg font-semibold">Design Presets</h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                    {PRESETS.map(preset => (
-                      <button
-                        key={preset.id}
-                        onClick={() => applyPreset(preset)}
-                        className="p-6 rounded-2xl flex flex-col items-center justify-center gap-3 shadow-neu hover:shadow-neu-hover active:shadow-neu-pressed transition-all duration-200 neu-border outline-none text-neu-text hover:text-neu-accent"
-                      >
-                        <Settings className="w-8 h-8 opacity-50" />
-                        <span className="font-medium">{preset.name}</span>
-                      </button>
-                    ))}
+                <div className="space-y-6 cyber-panel-in">
+                  <h2 className="text-lg font-semibold text-[#eef0ff]">Design Presets</h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+                    {PRESETS.map(preset => {
+                      const fg = preset.appearance.foregroundColor ?? '#000000';
+                      const bg = preset.appearance.backgroundColor ?? '#ffffff';
+                      const isTransparent = Boolean(preset.appearance.transparentBackground);
+                      const isPresetActive =
+                        appearance.foregroundColor.toLowerCase() === fg.toLowerCase() &&
+                        appearance.backgroundColor.toLowerCase() === bg.toLowerCase() &&
+                        appearance.transparentBackground === isTransparent &&
+                        appearance.moduleStyle === (preset.appearance.moduleStyle ?? appearance.moduleStyle) &&
+                        appearance.finderStyle === (preset.appearance.finderStyle ?? appearance.finderStyle) &&
+                        appearance.errorCorrectionLevel === (preset.appearance.errorCorrectionLevel ?? appearance.errorCorrectionLevel);
+                      const dotRadius =
+                        preset.appearance.moduleStyle === 'dots'
+                          ? 'rounded-full'
+                          : preset.appearance.moduleStyle === 'rounded'
+                            ? 'rounded-[3px]'
+                            : 'rounded-none';
+
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          aria-pressed={isPresetActive}
+                          onClick={() => applyPreset(preset)}
+                          className={`group relative p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
+                            isPresetActive ? 'cyber-pill-active' : 'cyber-button'
+                          }`}
+                        >
+                          {isPresetActive && (
+                            <span className="absolute top-2.5 right-2.5 rounded-full bg-fuchsia-300/20 border border-fuchsia-300/60 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-fuchsia-100">
+                              Active
+                            </span>
+                          )}
+                          <div
+                            aria-hidden="true"
+                            className={`w-14 h-14 rounded-xl p-2 grid grid-cols-3 gap-1 border border-white/15 shadow-inner transition-transform duration-200 group-hover:scale-105 ${isTransparent ? 'cyber-checker-bg' : ''}`}
+                            style={isTransparent ? undefined : { backgroundColor: bg }}
+                          >
+                            {[1, 1, 1, 1, 0, 1, 1, 1, 0].map((filled, idx) => (
+                              <span
+                                key={idx}
+                                className={dotRadius}
+                                style={{
+                                  backgroundColor: filled ? fg : 'transparent',
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <span className={`font-medium text-sm transition-colors ${
+                            isPresetActive ? 'text-white' : 'text-[#e6e9f7] group-hover:text-violet-200'
+                          }`}>
+                            {preset.name}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </Card>
           </div>
 
-          <div className="lg:col-span-5 xl:col-span-4 space-y-8 lg:sticky lg:top-8">
+          <div className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-8">
             <QRPreview
               data={payloadString}
               appearance={appearance}
               onInstanceReady={(instance) => { qrRef.current = instance; }}
             />
 
-            <div className="space-y-4" aria-live="polite">
+            <div className="space-y-3" aria-live="polite">
               {appearanceMessages.map(msg => {
                 if (msg.severity === 'info') return null;
                 const isError = msg.severity === 'error';
                 return (
                   <Card
                     key={msg.code}
-                    className={`p-4 flex gap-3 ${
-                      isError
-                        ? 'text-red-600 bg-red-50/50'
-                        : 'text-amber-600 bg-amber-50/50'
-                    } neu-border`}
+                    className={`p-4 flex gap-3 items-start ${
+                      isError ? 'cyber-error-banner' : 'cyber-warning-banner'
+                    }`}
                   >
-                    <AlertTriangle className="w-5 h-5 shrink-0" />
+                    <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                     <p className="text-sm font-medium">{msg.message}</p>
                   </Card>
                 );
@@ -267,14 +409,14 @@ export default function App() {
             </div>
 
             {exportStatus === 'error' && exportError && (
-              <Card className="p-4 flex gap-3 text-red-600 bg-red-50/50 neu-border" role="alert">
-                <AlertTriangle className="w-5 h-5 shrink-0" />
+              <Card className="p-4 flex gap-3 items-start cyber-error-banner" role="alert">
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                 <p className="text-sm font-medium">{exportError}</p>
               </Card>
             )}
 
-            <Card className="p-6 space-y-4">
-              <h3 className="font-semibold text-center mb-4">Export Code</h3>
+            <Card glow className="p-6 space-y-4">
+              <h3 className="font-semibold text-center text-[#eef0ff] tracking-wide">Export Code</h3>
               <div className="grid grid-cols-2 gap-4">
                 <Button
                   onClick={() => handleExport('png')}
@@ -295,20 +437,29 @@ export default function App() {
               </div>
 
               {exportStatus === 'exporting' && (
-                <p className="text-sm text-neu-text-muted text-center" aria-live="polite">
-                  Exporting your QR code...
-                </p>
+                <div className="space-y-2" aria-live="polite">
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[#101220] border border-violet-400/20"
+                  >
+                    <div className="h-full w-full cyber-flow-bar shadow-[0_0_12px_rgba(192,132,252,0.8)]" />
+                  </div>
+                  <p className="text-sm text-violet-300 text-center">
+                    Exporting your QR code...
+                  </p>
+                </div>
               )}
 
               {exportStatus === 'success' && (
-                <p className="text-sm text-neu-text text-center" aria-live="polite">
+                <p
+                  className="text-sm text-emerald-200 text-center bg-emerald-950/45 border border-emerald-400/40 rounded-xl px-3 py-2 shadow-[0_0_16px_rgba(16,185,129,0.18)]"
+                  aria-live="polite"
+                >
                   QR code exported successfully!
                 </p>
               )}
             </Card>
-
           </div>
-
         </div>
       </div>
     </div>
