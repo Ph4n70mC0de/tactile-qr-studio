@@ -3,8 +3,14 @@ import QRCodeStyling from 'qr-code-styling';
 import jsQR from 'jsqr';
 import { buildOptions } from '../components/QRPreview';
 import { generatePayloadString } from './qrPayload';
+import { validateAppearance, validateExport, getUtf8ByteLength, QR_BYTE_CAPACITY } from './qrValidation';
 import { defaultAppearance } from './qrAppearance';
 import { Payload, QRAppearance } from '../types';
+
+const utf8Decoder = new TextDecoder('utf-8');
+
+const VALID_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==';
 
 function parseRgbHex(hex: string): [number, number, number, number] {
   if (!hex || hex === 'transparent' || hex === 'none') return [0, 0, 0, 0];
@@ -150,7 +156,6 @@ function rasterizeQrSvg(
     return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
   }
 
-  // Paint rects in exact SVG document order by resolving their clipPath definitions
   const paintRects = Array.from(svgEl.children).filter((el) => el.tagName.toLowerCase() === 'rect');
   for (const rect of paintRects) {
     const fillAttr = rect.getAttribute('fill') ?? '';
@@ -185,11 +190,13 @@ function rasterizeQrSvg(
     }
 
     if (clipId.includes('corners-dot')) {
-      const x = Number(rect.getAttribute('x') ?? 0);
-      const y = Number(rect.getAttribute('y') ?? 0);
-      const w = Number(rect.getAttribute('width') ?? 0);
-      const h = Number(rect.getAttribute('height') ?? 0);
-      fillRect(x, y, w, h, rgba);
+      fillRect(
+        Number(rect.getAttribute('x') ?? 0),
+        Number(rect.getAttribute('y') ?? 0),
+        Number(rect.getAttribute('width') ?? 0),
+        Number(rect.getAttribute('height') ?? 0),
+        rgba
+      );
       continue;
     }
 
@@ -229,11 +236,24 @@ function rasterizeQrSvg(
   return { data, width, height };
 }
 
+function decodeQrText(result: ReturnType<typeof jsQR>): string | null {
+  if (!result) return null;
+  if (result.binaryData && result.binaryData.length > 0) {
+    try {
+      return utf8Decoder.decode(new Uint8Array(result.binaryData));
+    } catch {
+      return result.data;
+    }
+  }
+  return result.data;
+}
+
 async function generateSvgAndDecode(
   payload: Payload,
   appearanceOverrides: Partial<QRAppearance> = {},
   backdropHex = '#ffffff',
-  sampleCirclesAsGridCells = false
+  sampleCirclesAsGridCells = false,
+  logoDataUrl?: string
 ): Promise<{ payloadString: string; svgText: string; decoded: string | null; mimeType: string }> {
   const payloadString = generatePayloadString(payload);
   const appearance: QRAppearance = {
@@ -242,7 +262,7 @@ async function generateSvgAndDecode(
     margin: 16,
     ...appearanceOverrides,
   };
-  const qr = new QRCodeStyling(buildOptions(payloadString, appearance));
+  const qr = new QRCodeStyling(buildOptions(payloadString, appearance, logoDataUrl));
   const raw = await qr.getRawData('svg');
   if (!(raw instanceof Blob)) {
     throw new Error('Expected SVG Blob from qr-code-styling');
@@ -253,7 +273,7 @@ async function generateSvgAndDecode(
   return {
     payloadString,
     svgText,
-    decoded: result?.data ?? null,
+    decoded: decodeQrText(result),
     mimeType: raw.type,
   };
 }
@@ -272,29 +292,60 @@ describe('Offline QR encoding & decoding verification', () => {
   });
 
   it('produces decodable QR output for ASCII plain text', async () => {
-    const { decoded, payloadString } = await generateSvgAndDecode({
-      type: 'text',
-      text: 'Tactile QR Studio Production Audit 2027',
-    });
-    expect(payloadString).toBe('Tactile QR Studio Production Audit 2027');
-    expect(decoded).toBe('Tactile QR Studio Production Audit 2027');
+    const input = 'Tactile QR Studio Production Audit 2027';
+    const { decoded, payloadString } = await generateSvgAndDecode({ type: 'text', text: input });
+    expect(payloadString).toBe(input);
+    expect(decoded).toBe(input);
   });
 
-  it('produces decodable QR output for normalized website URLs', async () => {
-    const { decoded, payloadString } = await generateSvgAndDecode({
+  it('produces decodable QR output for emoji UTF-8 payloads', async () => {
+    const input = '🚀🔥✨ Tactile QR Studio 🎯';
+    const { decoded } = await generateSvgAndDecode({ type: 'text', text: input });
+    expect(decoded).toBe(input);
+  });
+
+  it('produces decodable QR output for Japanese, Chinese, and accented non-ASCII text', async () => {
+    const samples = [
+      'こんにちは世界 — タクタイルQR',
+      '你好世界 — 二维码工作室',
+      'Café naïve résumé — Zürich',
+    ];
+    for (const sample of samples) {
+      const { decoded } = await generateSvgAndDecode({ type: 'text', text: sample });
+      expect(decoded).toBe(sample);
+    }
+  });
+
+  it('produces decodable QR output for special ASCII punctuation characters', async () => {
+    const input = '!@#$%^&*()_+-=[]{}|;\':",./<>?~`\\';
+    const { decoded } = await generateSvgAndDecode({ type: 'text', text: input });
+    expect(decoded).toBe(input);
+  });
+
+  it('produces decodable QR output for normalized and long website URLs (>260 chars)', async () => {
+    const normalized = await generateSvgAndDecode({
       type: 'url',
       url: 'example.com/studio?ref=qr&mode=dark',
     });
-    expect(payloadString).toBe('https://example.com/studio?ref=qr&mode=dark');
-    expect(decoded).toBe('https://example.com/studio?ref=qr&mode=dark');
+    expect(normalized.payloadString).toBe('https://example.com/studio?ref=qr&mode=dark');
+    expect(normalized.decoded).toBe('https://example.com/studio?ref=qr&mode=dark');
+
+    const longUrl = `https://tactile-qr-studio.vercel.app/share?${new URLSearchParams({
+      campaign: 'production-release-verification-2027',
+      note: 'Testing extended URL payload round-trip integrity across byte mode encoding',
+      token: 'a'.repeat(140),
+    }).toString()}`;
+    expect(longUrl.length).toBeGreaterThan(260);
+    const longRes = await generateSvgAndDecode({ type: 'url', url: longUrl }, { size: 512, margin: 20 });
+    expect(longRes.decoded).toBe(longUrl);
   });
 
-  it('produces decodable QR output for mailto email payloads with special chars', async () => {
+  it('produces decodable QR output for mailto email payloads with special chars in subject & body', async () => {
     const { decoded, payloadString } = await generateSvgAndDecode({
       type: 'email',
       email: 'support@example.com',
-      subject: 'Hello & Welcome',
-      body: 'Line 1',
+      subject: 'Order #42: Hello & Welcome (50% off!)',
+      body: 'Line 1 & Line 2? Yes=True!',
     });
     expect(payloadString).toContain('mailto:support@example.com');
     expect(decoded).toBe(payloadString);
@@ -309,16 +360,87 @@ describe('Offline QR encoding & decoding verification', () => {
     expect(decoded).toBe('tel:09123456789');
   });
 
-  it('produces decodable QR output for Wi-Fi payloads with escaped characters and hidden flag', async () => {
-    const { decoded, payloadString } = await generateSvgAndDecode({
-      type: 'wifi',
-      ssid: 'Lab;Net',
-      password: 'p:ss"123',
-      encryption: 'WPA',
-      hidden: true,
-    });
-    expect(payloadString).toBe('WIFI:S:Lab\\;Net;T:WPA;P:p\\:ss\\"123;H:true;;');
+  it('produces decodable QR output for max-length (63-char) escaped Wi-Fi passwords and hidden networks', async () => {
+    const maxPassword = 'p:ss"1;2,3\\4' + 'A'.repeat(51);
+    expect(maxPassword.length).toBe(63);
+    const { decoded, payloadString } = await generateSvgAndDecode(
+      {
+        type: 'wifi',
+        ssid: 'Lab;Net',
+        password: maxPassword,
+        encryption: 'WPA',
+        hidden: true,
+      },
+      { size: 512, margin: 20 }
+    );
+    expect(payloadString).toContain('S:Lab\\;Net;');
+    expect(payloadString).toContain('H:true;;');
     expect(decoded).toBe(payloadString);
+  });
+
+  it('decodes cleanly across all four error correction levels (L, M, Q, H)', async () => {
+    for (const level of ['L', 'M', 'Q', 'H'] as const) {
+      const { decoded } = await generateSvgAndDecode(
+        { type: 'url', url: 'https://tactile-qr-studio.vercel.app' },
+        { errorCorrectionLevel: level }
+      );
+      expect(decoded, `ECC level ${level}`).toBe('https://tactile-qr-studio.vercel.app');
+    }
+  });
+
+  it('warns when approaching capacity and still decodes a 1,150-byte payload at ECC H', async () => {
+    const nearMax = 'Z'.repeat(1150);
+    expect(getUtf8ByteLength(nearMax)).toBe(1150);
+    expect(1150).toBeLessThan(QR_BYTE_CAPACITY.H);
+
+    const payload: Payload = { type: 'text', text: nearMax };
+    const appearance: QRAppearance = {
+      ...defaultAppearance,
+      errorCorrectionLevel: 'H',
+      size: 1024,
+      margin: 24,
+    };
+    const advisories = validateAppearance(appearance, payload);
+    expect(advisories.some((m) => m.code === 'payload_too_dense' && m.severity === 'warning')).toBe(true);
+    expect(advisories.some((m) => m.code === 'payload_exceeds_capacity')).toBe(false);
+
+    const { decoded } = await generateSvgAndDecode(payload, appearance);
+    expect(decoded).toBe(nearMax);
+  });
+
+  it('blocks validation and export when UTF-8 payload exceeds ECC H capacity', () => {
+    const overMax = 'A'.repeat(1300);
+    const payload: Payload = { type: 'text', text: overMax };
+    const appearance: QRAppearance = { ...defaultAppearance, errorCorrectionLevel: 'H' };
+
+    expect(getUtf8ByteLength(overMax)).toBeGreaterThan(QR_BYTE_CAPACITY.H);
+    expect(
+      validateAppearance(appearance, payload).some(
+        (m) => m.code === 'payload_exceeds_capacity' && m.severity === 'error'
+      )
+    ).toBe(true);
+    expect(
+      validateExport(appearance, payload, 'png').some(
+        (m) => m.code === 'export_exceeds_capacity' && m.severity === 'error'
+      )
+    ).toBe(true);
+    expect(
+      validateExport(appearance, payload, 'svg').some(
+        (m) => m.code === 'export_exceeds_capacity' && m.severity === 'error'
+      )
+    ).toBe(true);
+  });
+
+  it('remains decodable with a 20% center logo overlay at ECC H', async () => {
+    const { decoded, svgText } = await generateSvgAndDecode(
+      { type: 'url', url: 'https://tactile-qr-studio.vercel.app' },
+      { errorCorrectionLevel: 'H', logoSize: 0.2, size: 512, margin: 20 },
+      '#ffffff',
+      false,
+      VALID_PNG_DATA_URL
+    );
+    expect(svgText).toContain('<image');
+    expect(decoded).toBe('https://tactile-qr-studio.vercel.app');
   });
 
   it('remains decodable across square, rounded, inverted Dark/Purple, transparent, and dots styles', async () => {

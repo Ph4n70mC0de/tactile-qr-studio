@@ -119,15 +119,51 @@ export default function App() {
     void handleDownload(format);
   };
 
-  const handleReset = useCallback(() => {
+  const clearExportFeedback = useCallback(() => {
     if (exportTimerRef.current !== null) {
       window.clearTimeout(exportTimerRef.current);
       exportTimerRef.current = null;
     }
+    setExportStatus((prev) => (prev === 'idle' ? prev : 'idle'));
+    setExportError((prev) => (prev === null ? prev : null));
+  }, []);
+
+  const handleUpdatePayload = useCallback(
+    (next: Parameters<typeof updatePayload>[0]) => {
+      clearExportFeedback();
+      updatePayload(next);
+    },
+    [clearExportFeedback, updatePayload]
+  );
+
+  const handleChangeType = useCallback(
+    (type: ContentType) => {
+      clearExportFeedback();
+      changeType(type);
+    },
+    [clearExportFeedback, changeType]
+  );
+
+  const handleUpdateAppearance = useCallback(
+    (updates: Parameters<typeof updateAppearance>[0]) => {
+      clearExportFeedback();
+      updateAppearance(updates);
+    },
+    [clearExportFeedback, updateAppearance]
+  );
+
+  const handleApplyPreset = useCallback(
+    (preset: Parameters<typeof applyPreset>[0]) => {
+      clearExportFeedback();
+      applyPreset(preset);
+    },
+    [clearExportFeedback, applyPreset]
+  );
+
+  const handleReset = useCallback(() => {
+    clearExportFeedback();
     reset();
-    setExportStatus('idle');
-    setExportError(null);
-  }, [reset]);
+  }, [clearExportFeedback, reset]);
 
   const tabs = useMemo(() => [
     { id: 'content' as const, label: 'Content', icon: <Type className="w-4 h-4" /> },
@@ -294,10 +330,10 @@ export default function App() {
                     tabIndex={isActive ? 0 : -1}
                     onKeyDown={handleTabKeyDown}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative min-h-[44px] px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
+                    className={`relative min-h-[44px] px-2.5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold capitalize transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap flex-1 sm:flex-none cursor-pointer
                       ${isActive ? 'cyber-tab-active' : 'cyber-button'}`}
                   >
-                    {tab.icon}
+                    <span className="shrink-0" aria-hidden="true">{tab.icon}</span>
                     {tab.label}
                     {isActive && (
                       <span
@@ -329,7 +365,7 @@ export default function App() {
                           type="button"
                           role="radio"
                           aria-checked={payload.type === type}
-                          onClick={() => changeType(type)}
+                          onClick={() => handleChangeType(type)}
                           className={`flex items-center gap-2 min-h-[44px] px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium capitalize transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                             ${payload.type === type
                               ? 'cyber-pill-active font-semibold'
@@ -346,7 +382,7 @@ export default function App() {
 
                   <div>
                     <h2 className="text-lg font-semibold text-[#eef0ff] mb-4">Payload</h2>
-                    <QRContentForm payload={payload} onChange={updatePayload} />
+                    <QRContentForm payload={payload} onChange={handleUpdatePayload} />
 
                     {payloadMessages.filter(m => m.severity === 'error').length > 0 && (
                       <div className="mt-4 space-y-2.5" role="alert" aria-live="polite">
@@ -367,7 +403,7 @@ export default function App() {
               {activeTab === 'appearance' && (
                 <div className="space-y-6 cyber-panel-in">
                   <h2 className="text-lg font-semibold text-[#eef0ff]">Appearance Settings</h2>
-                  <QRAppearanceForm appearance={appearance} onChange={updateAppearance} />
+                  <QRAppearanceForm appearance={appearance} onChange={handleUpdateAppearance} />
                 </div>
               )}
 
@@ -398,7 +434,7 @@ export default function App() {
                           key={preset.id}
                           type="button"
                           aria-pressed={isPresetActive}
-                          onClick={() => applyPreset(preset)}
+                          onClick={() => handleApplyPreset(preset)}
                           className={`group relative p-3.5 sm:p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
                             isPresetActive ? 'cyber-pill-active' : 'cyber-button'
                           }`}

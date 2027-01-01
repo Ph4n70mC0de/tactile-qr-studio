@@ -168,11 +168,6 @@ export function GitHubStarBadge({
         href={repoUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={
-          starCount !== null
-            ? `Star ${repo} on GitHub (${formatStarCount(starCount)} stars)`
-            : `Star ${repo} on GitHub`
-        }
         className="group/star cyber-button rounded-full px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-2 border-violet-400/35 hover:border-fuchsia-300/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
       >
         <svg
@@ -183,10 +178,13 @@ export function GitHubStarBadge({
         >
           <path d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
         </svg>
-        <span>Star</span>
+        <span>
+          Star<span className="sr-only"> {repo} on GitHub</span>
+        </span>
         {starCount !== null && (
           <span className="px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/30 text-violet-100 font-mono text-[11px] leading-none tabular-nums">
             {formatStarCount(starCount)}
+            <span className="sr-only"> stars</span>
           </span>
         )}
       </a>

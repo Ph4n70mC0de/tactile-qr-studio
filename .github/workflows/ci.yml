@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, Lint, Test & Build
+    name: Typecheck, Lint, Test, Build, E2E & Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -32,11 +32,20 @@ jobs:
       - name: ESLint
         run: npm run lint
 
-      - name: Automated tests
+      - name: Automated unit & integration tests
         run: npm run test
 
       - name: Production build
         run: npm run build
 
-      - name: Production dependency security audit
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Real-browser E2E, responsive & accessibility tests
+        run: npm run test:e2e
+
+      - name: Dependency security audit (production)
         run: npm audit --omit=dev --audit-level=high
+
+      - name: Dependency security audit (full)
+        run: npm audit

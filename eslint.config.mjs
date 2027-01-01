@@ -42,6 +42,15 @@ export default ts.config(
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', 'build/', '.kilo/', '*.config.mjs', '*.config.ts'],
+    files: ['e2e/**/*.ts'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+      },
+    },
+  },
+  {
+    ignores: ['dist/', 'node_modules/', 'build/', '.kilo/', 'playwright-report/', 'test-results/', '*.config.mjs', '*.config.ts'],
   }
 );

@@ -51,6 +51,20 @@ export function normalizeUrl(url: string): string {
   return isValidHttpUrl(candidate) ? candidate : '';
 }
 
+const utf8Encoder = new TextEncoder();
+
+// Converts a JS UTF-16 string into a Latin-1 binary string of raw UTF-8 bytes
+// because qrcode-generator (bundled inside qr-code-styling) encodes Byte mode using
+// `charCodeAt(i) & 0xff`, which otherwise truncates emoji and non-ASCII characters.
+export function encodeUtf8BinaryString(value: string): string {
+  const bytes = utf8Encoder.encode(value);
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    out += String.fromCharCode(bytes[i]);
+  }
+  return out;
+}
+
 export function escapeWifiValue(str: string): string {
   return str.replace(/([\\;,":])/g, '\\$1');
 }

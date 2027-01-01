@@ -11,6 +11,7 @@ import QRCodeStyling, {
 } from 'qr-code-styling';
 import { QRAppearance } from '../types';
 import { Card } from './ui/Card';
+import { encodeUtf8BinaryString } from '../domain/qrPayload';
 
 interface QRPreviewProps {
   data: string;
@@ -36,11 +37,12 @@ const HUD_PARTICLES = [
 const COMPASS_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
 export function buildOptions(data: string, appearance: QRAppearance, logoImage?: string): Options {
+  const encodedData = encodeUtf8BinaryString(data || ' ');
   return {
     width: appearance.size,
     height: appearance.size,
     type: "svg" as DrawType,
-    data: data || ' ',
+    data: encodedData,
     image: logoImage,
     margin: appearance.margin,
     qrOptions: {

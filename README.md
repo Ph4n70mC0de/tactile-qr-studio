@@ -66,10 +66,10 @@ Validation also checks WCAG `4.5:1` minimum contrast, quiet-zone margin (`≥ 4`
 - Synchronously flushes latest options before export so rapid edits never produce stale downloads.
 
 ### Cross-Device, PWA & Accessibility
-- Responsive across narrow phones (`320px`+), notched iOS/Android devices (`viewport-fit=cover` + safe-area insets), tablets, and desktops.
+- Responsive across narrow phones (`320px`+), notched iOS/Android devices (`viewport-fit=cover` + safe-area insets), tablets, and desktops (`320px`–`1920px` verified in real Chromium via Playwright).
 - `16px` mobile input font sizing prevents iOS Safari auto-zoom; `44px` minimum touch targets on sliders, toggles, tabs, and style controls.
-- Installable Web App Manifest (`public/manifest.webmanifest`) and branded `1200×630` Open Graph image (`public/og-image.png`).
-- Full `prefers-reduced-motion: reduce` support, skip-to-main-content link, semantic `<header>` / `<main>` / `<footer>` landmarks, WAI-ARIA tablist keyboard navigation, live region announcements, and automated `axe-core` + programmatic contrast tests.
+- Installable Web App Manifest (`public/manifest.webmanifest`) with `192×192` and `512×512` PNG icons, `180×180` Apple touch icon (`public/apple-touch-icon.png`), SVG favicon (`public/favicon.svg`), and branded `1200×630` Open Graph image (`public/og-image.png`). Note: no service worker is installed, so full offline caching is not claimed.
+- Full `prefers-reduced-motion: reduce` support, skip-to-main-content link, semantic `<header>` / `<main>` / `<footer>` landmarks, WAI-ARIA tablist keyboard navigation, live region announcements, and automated `axe-core` tests (including real-browser color contrast checks).
 
 ## Getting Started
 
@@ -112,6 +112,7 @@ npm run preview
 | `npm run lint` | Run ESLint |
 | `npm run lint:fix` | Run ESLint with auto-fix |
 | `npm run test` | Run Vitest unit, integration, QR-decode, responsive, and accessibility tests |
+| `npm run test:e2e` | Run Playwright real-browser E2E, 10-viewport responsive, and contrast/a11y tests |
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:ui` | Run tests with the Vitest UI |
 | `npm run clean` | Remove the build output directory (`dist/`) |
@@ -126,6 +127,7 @@ npm run typecheck
 npm run lint
 npm run test
 npm run build
+npm run test:e2e
 npm audit --omit=dev --audit-level=high
 ```
 

@@ -14,7 +14,7 @@ describe('GitHubStarBadge', () => {
   it('renders the Star link pointing to the GitHub repository when fetch is disabled', () => {
     render(<GitHubStarBadge repo={REPO} fetchEnabled={false} />);
 
-    const link = screen.getByRole('link', { name: `Star ${REPO} on GitHub` });
+    const link = screen.getByRole('link', { name: new RegExp(`Star\\s+${REPO}\\s+on\\s+GitHub`, 'i') });
     expect(link).toHaveAttribute('href', `https://github.com/${REPO}`);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -79,7 +79,7 @@ describe('GitHubStarBadge', () => {
     render(<GitHubStarBadge repo={REPO} fetchEnabled={true} />);
 
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: `Star ${REPO} on GitHub` })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: new RegExp(`Star\\s+${REPO}\\s+on\\s+GitHub`, 'i') })).toBeInTheDocument();
     });
 
     expect(screen.queryByLabelText('Users who starred this repository')).not.toBeInTheDocument();

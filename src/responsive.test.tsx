@@ -1,15 +1,21 @@
-import { describe, it, expect, afterEach } from 'vitest';
+/// <reference types="node" />
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import axe from 'axe-core';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import App from './App';
 
 describe('Responsive layout', () => {
   const originalInnerWidth = window.innerWidth;
   const originalInnerHeight = window.innerHeight;
+  const originalMatchMedia = window.matchMedia;
 
   afterEach(() => {
     window.innerWidth = originalInnerWidth;
     window.innerHeight = originalInnerHeight;
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
   });
 
   it('renders without overflow on 320px width', () => {
@@ -82,9 +88,29 @@ describe('Responsive layout', () => {
     expect(urlInput.className).toContain('sm:text-sm');
   });
 
-  it('uses reduced motion styles when prefers-reduced-motion is set', () => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    expect(mediaQuery.matches).toBe(false);
+  it('honors prefers-reduced-motion: reduce in matchMedia and stylesheet rules', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Tactile QR Studio' })).toBeInTheDocument();
+
+    const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('animation-duration: 0.01ms !important');
+    expect(css).toContain('animation-iteration-count: 1 !important');
+    expect(css).toContain('transition-duration: 0.01ms !important');
+    expect(css).toContain('.cyber-tilt-stage');
+    expect(css).toContain('transform: none !important');
   });
 
   it('has no accessibility violations across the full App shell', async () => {
