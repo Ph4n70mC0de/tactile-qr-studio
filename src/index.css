@@ -43,44 +43,44 @@
 
 @keyframes cyber-scanline {
   0%, 100% {
-    transform: translateY(4%);
+    transform: translate3d(0, 4%, 0);
     opacity: 0.72;
   }
   10%, 90% {
     opacity: 1;
   }
   50% {
-    transform: translateY(92%);
+    transform: translate3d(0, 92%, 0);
     opacity: 0.9;
   }
 }
 
 @keyframes cyber-orbit-cw {
   from {
-    transform: rotate(0deg);
+    transform: rotate3d(0, 0, 1, 0deg);
   }
   to {
-    transform: rotate(360deg);
+    transform: rotate3d(0, 0, 1, 360deg);
   }
 }
 
 @keyframes cyber-orbit-ccw {
   from {
-    transform: rotate(360deg);
+    transform: rotate3d(0, 0, 1, 360deg);
   }
   to {
-    transform: rotate(0deg);
+    transform: rotate3d(0, 0, 1, 0deg);
   }
 }
 
 @keyframes cyber-orb-drift {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    opacity: 0.72;
   }
   50% {
-    transform: translate3d(18px, -16px, 0) scale(1.08);
-    opacity: 0.82;
+    transform: translate3d(18px, -16px, 0) scale3d(1.06, 1.06, 1);
+    opacity: 0.98;
   }
 }
 
@@ -95,75 +95,75 @@
 
 @keyframes cyber-beam-x {
   0%, 100% {
-    transform: translateX(-28%);
+    transform: translate3d(-28%, 0, 0);
     opacity: 0.65;
   }
   50% {
-    transform: translateX(28%);
+    transform: translate3d(28%, 0, 0);
     opacity: 1;
   }
 }
 
 @keyframes cyber-beam-y {
   0%, 100% {
-    transform: translateY(-28%);
+    transform: translate3d(0, -28%, 0);
     opacity: 0.6;
   }
   50% {
-    transform: translateY(28%);
+    transform: translate3d(0, 28%, 0);
     opacity: 1;
   }
 }
 
 @keyframes cyber-lock-ripple {
   0% {
-    transform: scale(0.88);
+    transform: scale3d(0.88, 0.88, 1);
     opacity: 0.9;
   }
   100% {
-    transform: scale(1.08);
+    transform: scale3d(1.08, 1.08, 1);
     opacity: 0;
   }
 }
 
-@keyframes cyber-bar-flow {
+@keyframes cyber-bar-sheen {
   0% {
-    background-position: 0% 50%;
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    background-position: 200% 50%;
+    transform: translate3d(200%, 0, 0);
   }
 }
 
 @keyframes cyber-ambient-sweep {
   0%, 100% {
-    transform: translate3d(-12%, -8%, 0) rotate(-18deg);
-    opacity: 0.22;
+    transform: translate3d(-12%, -8%, 0) rotate3d(0, 0, 1, -18deg);
+    opacity: 0.45;
   }
   50% {
-    transform: translate3d(14%, 10%, 0) rotate(-18deg);
-    opacity: 0.42;
+    transform: translate3d(14%, 10%, 0) rotate3d(0, 0, 1, -18deg);
+    opacity: 0.82;
   }
 }
 
 @keyframes cyber-status-ping {
   0% {
-    transform: scale(0.95);
+    transform: scale3d(0.95, 0.95, 1);
     opacity: 0.8;
   }
   75%, 100% {
-    transform: scale(2.2);
+    transform: scale3d(2.2, 2.2, 1);
     opacity: 0;
   }
 }
 
 @keyframes cyber-float-particle {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.75);
+    transform: translate3d(0, 0, 0) scale3d(0.75, 0.75, 1);
     opacity: 0.18;
   }
   50% {
-    transform: translate3d(0, -10px, 0) scale(1.25);
+    transform: translate3d(0, -10px, 0) scale3d(1.25, 1.25, 1);
     opacity: 0.95;
   }
 }
@@ -171,45 +171,43 @@
 @keyframes cyber-sparkle {
   0%, 100% {
     opacity: 0.15;
-    transform: scale(0.7);
+    transform: scale3d(0.7, 0.7, 1);
   }
   50% {
     opacity: 0.95;
-    transform: scale(1.25);
+    transform: scale3d(1.25, 1.25, 1);
   }
 }
 
 @keyframes cyber-neon-breathe {
   0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(192, 132, 252, 0.85),
-      0 0 14px rgba(168, 85, 247, 0.55),
-      0 0 28px rgba(147, 51, 234, 0.28),
-      inset 0 1px 0 rgba(233, 213, 255, 0.35),
-      inset 0 0 14px rgba(168, 85, 247, 0.22);
+    opacity: 0.45;
   }
   50% {
-    box-shadow:
-      0 0 0 1px rgba(216, 180, 254, 0.95),
-      0 0 18px rgba(168, 85, 247, 0.72),
-      0 0 36px rgba(147, 51, 234, 0.42),
-      inset 0 1px 0 rgba(243, 232, 255, 0.45),
-      inset 0 0 18px rgba(168, 85, 247, 0.3);
+    opacity: 1;
   }
 }
 
 @keyframes cyber-panel-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @layer utilities {
+  .cyber-contain-strict {
+    contain: strict;
+  }
+
+  .cyber-contain-paint {
+    contain: layout style paint;
+  }
+
   .cyber-grid-bg {
     background-image:
       linear-gradient(to right, rgba(148, 163, 214, 0.055) 1px, transparent 1px),
@@ -255,13 +253,19 @@
   }
 
   .cyber-card {
-    background: linear-gradient(155deg, rgba(31, 34, 53, 0.9) 0%, rgba(21, 23, 37, 0.95) 100%);
+    background: linear-gradient(155deg, rgba(28, 31, 49, 0.94) 0%, rgba(19, 21, 35, 0.97) 100%);
     border: 1px solid rgba(165, 180, 252, 0.13);
     box-shadow:
       0 18px 44px -16px rgba(3, 4, 12, 0.86),
       0 0 0 1px rgba(139, 92, 246, 0.05),
       inset 0 1px 0 rgba(226, 232, 255, 0.09);
-    backdrop-filter: blur(14px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cyber-card {
+      background: linear-gradient(155deg, rgba(31, 34, 53, 0.9) 0%, rgba(21, 23, 37, 0.95) 100%);
+      backdrop-filter: blur(14px);
+    }
   }
 
   .cyber-spotlight {
@@ -301,13 +305,13 @@
       rgba(216, 180, 254, 0.18) 50%,
       transparent 75%
     );
-    transform: translateX(-120%);
+    transform: translate3d(-120%, 0, 0);
     transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .cyber-button:hover:not(:disabled)::after {
-      transform: translateX(140%);
+      transform: translate3d(140%, 0, 0);
     }
 
     .cyber-button:hover:not(:disabled) {
@@ -318,7 +322,7 @@
         0 8px 20px -6px rgba(4, 5, 14, 0.88),
         0 0 16px rgba(147, 51, 234, 0.24),
         inset 0 1px 0 rgba(233, 213, 255, 0.22);
-      transform: translateY(-1px);
+      transform: translate3d(0, -1px, 0);
     }
   }
 
@@ -327,7 +331,7 @@
     box-shadow:
       inset 2px 2px 7px rgba(4, 5, 14, 0.88),
       0 0 10px rgba(147, 51, 234, 0.2);
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .cyber-tab-active {
@@ -341,10 +345,32 @@
   }
 
   .cyber-pill-active {
+    position: relative;
     background: linear-gradient(180deg, rgba(147, 51, 234, 0.48) 0%, rgba(76, 29, 149, 0.62) 100%);
     border: 1px solid #d8b4fe;
     color: #ffffff;
+    box-shadow:
+      0 0 0 1px rgba(192, 132, 252, 0.7),
+      0 0 12px rgba(168, 85, 247, 0.45),
+      inset 0 1px 0 rgba(233, 213, 255, 0.35),
+      inset 0 0 12px rgba(168, 85, 247, 0.2);
+  }
+
+  .cyber-pill-active::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    box-shadow:
+      0 0 0 1px rgba(216, 180, 254, 0.9),
+      0 0 18px rgba(168, 85, 247, 0.72),
+      0 0 34px rgba(147, 51, 234, 0.4),
+      inset 0 1px 0 rgba(243, 232, 255, 0.45),
+      inset 0 0 16px rgba(168, 85, 247, 0.28);
     animation: cyber-neon-breathe 3s ease-in-out infinite;
+    will-change: opacity;
   }
 
   .cyber-input {
@@ -387,13 +413,29 @@
   }
 
   .cyber-flow-bar {
-    background-image: linear-gradient(90deg, #7c3aed 0%, #c084fc 35%, #f0abfc 55%, #9333ea 85%, #7c3aed 100%);
-    background-size: 200% 100%;
-    animation: cyber-bar-flow 3s linear infinite;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #7c3aed 0%, #a855f7 45%, #e879f9 100%);
+  }
+
+  .cyber-flow-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    animation: cyber-bar-sheen 2.4s linear infinite;
+    will-change: transform;
   }
 
   .cyber-panel-in {
     animation: cyber-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
   }
 
   .cyber-scanline-beam {
@@ -403,6 +445,7 @@
 
   .cyber-edge-pulse {
     animation: cyber-edge-shimmer 4.2s ease-in-out infinite;
+    will-change: opacity;
   }
 
   .cyber-beam-x {
@@ -422,6 +465,7 @@
 
   .cyber-status-ping {
     animation: cyber-status-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    will-change: transform, opacity;
   }
 
   .safe-area-shell {
@@ -454,7 +498,8 @@
     transform: none !important;
   }
 
-  .cyber-button::after {
+  .cyber-button::after,
+  .cyber-flow-bar::after {
     display: none !important;
   }
 }

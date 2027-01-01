@@ -9,6 +9,8 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, pressed, glow = false, children, onPointerMove, onPointerLeave, ...props }, ref) => {
     const localRef = React.useRef<HTMLDivElement | null>(null);
+    const rafRef = React.useRef<number | null>(null);
+    const pendingCoordsRef = React.useRef<{ x: number; y: number } | null>(null);
 
     const setMergedRef = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -22,16 +24,36 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       [ref]
     );
 
+    React.useEffect(() => {
+      return () => {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+      };
+    }, []);
+
     const handlePointerMove = React.useCallback(
       (e: React.PointerEvent<HTMLDivElement>) => {
         if (e.pointerType !== "mouse") return;
         const el = localRef.current;
         if (el) {
           const rect = el.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          el.style.setProperty("--pointer-x", `${x}px`);
-          el.style.setProperty("--pointer-y", `${y}px`);
+          pendingCoordsRef.current = {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          };
+          if (rafRef.current === null) {
+            rafRef.current = requestAnimationFrame(() => {
+              rafRef.current = null;
+              const target = localRef.current;
+              const coords = pendingCoordsRef.current;
+              if (target && coords) {
+                target.style.setProperty("--pointer-x", `${coords.x}px`);
+                target.style.setProperty("--pointer-y", `${coords.y}px`);
+              }
+            });
+          }
         }
         onPointerMove?.(e);
       },
@@ -40,6 +62,11 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
     const handlePointerLeave = React.useCallback(
       (e: React.PointerEvent<HTMLDivElement>) => {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        pendingCoordsRef.current = null;
         const el = localRef.current;
         if (el) {
           el.style.removeProperty("--pointer-x");
@@ -56,7 +83,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className={cn(
-          "group/card relative rounded-2xl p-6 transition-all duration-300",
+          "group/card relative rounded-2xl p-6 transition-[border-color,box-shadow] duration-300",
           pressed
             ? "bg-neu-recessed shadow-neu-pressed neu-border"
             : "cyber-card",
@@ -71,14 +98,20 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
         {glow && (
           <>
-            {/* Top traveling neon beam */}
+            {/* Top traveling neon beam (pure radial gradient halo — zero blur cost) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-3.5 inset-x-6 h-7 flex items-center justify-center"
             >
               <div className="cyber-beam-x relative w-[64%] h-full">
                 <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-violet-200 to-transparent" />
-                <span className="absolute left-[14%] right-[14%] top-1/2 -translate-y-1/2 h-[8px] rounded-full bg-gradient-to-r from-transparent via-purple-500/80 to-transparent blur-[6px]" />
+                <span
+                  className="absolute inset-x-[6%] inset-y-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 50% 42% at 50% 50%, rgba(168,85,247,0.58) 0%, rgba(147,51,234,0.22) 48%, transparent 78%)",
+                  }}
+                />
               </div>
             </div>
 
@@ -92,7 +125,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
                 style={{ animationDelay: "1.8s", animationDirection: "reverse" }}
               >
                 <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-fuchsia-300/95 to-transparent" />
-                <span className="absolute left-[16%] right-[16%] top-1/2 -translate-y-1/2 h-[8px] rounded-full bg-gradient-to-r from-transparent via-violet-500/75 to-transparent blur-[6px]" />
+                <span
+                  className="absolute inset-x-[6%] inset-y-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 50% 42% at 50% 50%, rgba(192,132,252,0.55) 0%, rgba(139,92,246,0.2) 48%, transparent 78%)",
+                  }}
+                />
               </div>
             </div>
 
@@ -106,7 +145,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
                 style={{ animationDelay: "0.9s" }}
               >
                 <span className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-gradient-to-b from-transparent via-purple-300/90 to-transparent" />
-                <span className="absolute top-[16%] bottom-[16%] left-1/2 -translate-x-1/2 w-[8px] rounded-full bg-gradient-to-b from-transparent via-purple-500/70 to-transparent blur-[6px]" />
+                <span
+                  className="absolute inset-y-[6%] inset-x-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 42% 50% at 50% 50%, rgba(168,85,247,0.52) 0%, rgba(124,58,237,0.18) 48%, transparent 78%)",
+                  }}
+                />
               </div>
             </div>
 
@@ -120,7 +165,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
                 style={{ animationDelay: "2.4s", animationDirection: "reverse" }}
               >
                 <span className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-gradient-to-b from-transparent via-violet-200/90 to-transparent" />
-                <span className="absolute top-[14%] bottom-[14%] left-1/2 -translate-x-1/2 w-[8px] rounded-full bg-gradient-to-b from-transparent via-fuchsia-500/65 to-transparent blur-[6px]" />
+                <span
+                  className="absolute inset-y-[6%] inset-x-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 42% 50% at 50% 50%, rgba(217,70,239,0.45) 0%, rgba(147,51,234,0.18) 48%, transparent 78%)",
+                  }}
+                />
               </div>
             </div>
           </>

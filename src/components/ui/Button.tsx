@@ -13,7 +13,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-xl text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151728] disabled:opacity-45 disabled:pointer-events-none select-none cursor-pointer touch-manipulation",
+          "inline-flex items-center justify-center rounded-xl text-sm font-medium transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151728] disabled:opacity-45 disabled:pointer-events-none select-none cursor-pointer touch-manipulation",
           active
             ? "cyber-pill-active font-semibold"
             : "cyber-button",

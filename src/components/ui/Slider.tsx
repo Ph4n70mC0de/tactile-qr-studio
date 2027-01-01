@@ -33,7 +33,7 @@ export function Slider({ className, id, label, value, min = 0, max = 100, step =
         <div className="absolute inset-x-0 h-2.5 rounded-full bg-[#101220] shadow-neu-pressed-sm border border-violet-300/15" />
 
         <div
-          className="absolute h-2 left-0.5 rounded-full cyber-flow-bar shadow-[0_0_14px_rgba(168,85,247,0.72)] transition-all duration-75"
+          className="absolute h-2 left-0.5 rounded-full cyber-flow-bar shadow-[0_0_14px_rgba(168,85,247,0.72)] transition-[width] duration-75"
           style={{ width: `max(0px, calc(${percentage}% - 4px))` }}
         />
 
@@ -52,7 +52,7 @@ export function Slider({ className, id, label, value, min = 0, max = 100, step =
         />
 
         <div
-          className="pointer-events-none absolute h-6 w-6 rounded-full bg-gradient-to-b from-[#3b3f63] to-[#1e2135] shadow-neu-sm border border-violet-300/60 flex items-center justify-center transition-all duration-150 group-hover/slider:scale-110 group-hover/slider:border-fuchsia-300 group-hover/slider:shadow-[0_0_16px_rgba(192,132,252,0.7)] peer-focus-visible:scale-110 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#17192b]"
+          className="pointer-events-none absolute h-6 w-6 rounded-full bg-gradient-to-b from-[#3b3f63] to-[#1e2135] shadow-neu-sm border border-violet-300/60 flex items-center justify-center transition-[transform,border-color,box-shadow] duration-150 group-hover/slider:scale-110 group-hover/slider:border-fuchsia-300 group-hover/slider:shadow-[0_0_16px_rgba(192,132,252,0.7)] peer-focus-visible:scale-110 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#17192b]"
           style={{ left: `calc(${percentage}% - 12px)` }}
         >
           <div className="h-2 w-2 rounded-full bg-violet-100 shadow-[0_0_10px_#e879f9]" />

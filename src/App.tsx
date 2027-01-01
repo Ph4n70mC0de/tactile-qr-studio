@@ -149,33 +149,40 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Ambient background plasma glow orbs & diagonal aurora sweep */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      {/* Ambient background plasma glow orbs & diagonal aurora sweep (pure radial gradients — zero Gaussian blur cost) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden cyber-contain-strict">
         <div
-          className="absolute -top-24 -left-1/4 w-[150%] h-[420px] blur-[100px]"
+          className="absolute -top-44 -left-1/4 w-[150%] h-[560px]"
           style={{
-            background: 'linear-gradient(90deg, transparent 10%, rgba(124,58,237,0.16) 45%, rgba(192,132,252,0.12) 60%, transparent 90%)',
+            background:
+              'radial-gradient(ellipse 52% 48% at 50% 50%, rgba(124,58,237,0.16) 0%, rgba(192,132,252,0.09) 34%, transparent 72%)',
             animation: 'cyber-ambient-sweep 18s ease-in-out infinite',
+            willChange: 'transform, opacity',
           }}
         />
         <div
-          className="absolute -top-36 -left-32 w-[520px] h-[520px] rounded-full blur-[120px]"
+          className="absolute -top-72 -left-64 w-[820px] h-[820px] rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(124,58,237,0.44) 0%, rgba(76,29,149,0.16) 55%, transparent 75%)',
+            background:
+              'radial-gradient(circle, rgba(124,58,237,0.34) 0%, rgba(88,28,135,0.18) 32%, rgba(76,29,149,0.06) 56%, transparent 72%)',
             animation: 'cyber-orb-drift 16s ease-in-out infinite',
+            willChange: 'transform, opacity',
           }}
         />
         <div
-          className="absolute -bottom-44 -right-28 w-[560px] h-[560px] rounded-full blur-[130px]"
+          className="absolute -bottom-80 -right-60 w-[860px] h-[860px] rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(147,51,234,0.36) 0%, rgba(88,28,135,0.14) 55%, transparent 75%)',
+            background:
+              'radial-gradient(circle, rgba(147,51,234,0.28) 0%, rgba(88,28,135,0.14) 34%, rgba(76,29,149,0.05) 56%, transparent 72%)',
             animation: 'cyber-orb-drift 20s ease-in-out infinite reverse',
+            willChange: 'transform, opacity',
           }}
         />
         <div
-          className="absolute top-[22%] right-[14%] w-[360px] h-[360px] rounded-full blur-[110px] opacity-45"
+          className="absolute top-[10%] right-[2%] w-[640px] h-[640px] rounded-full opacity-75"
           style={{
-            background: 'radial-gradient(circle, rgba(168,85,247,0.24) 0%, transparent 70%)',
+            background:
+              'radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(124,58,237,0.06) 38%, transparent 70%)',
           }}
         />
       </div>
@@ -197,10 +204,10 @@ export default function App() {
             <div
               role="status"
               aria-live="polite"
-              className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-mono uppercase tracking-[0.14em] border backdrop-blur-md transition-all duration-300 ${
+              className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-mono uppercase tracking-[0.14em] border md:backdrop-blur-md transition-[border-color,box-shadow,background-color,color] duration-300 ${
                 isSignalLocked
-                  ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200 shadow-[0_0_18px_rgba(16,185,129,0.18)]'
-                  : 'bg-[#17192b]/85 border-violet-400/35 text-violet-200 shadow-[0_0_16px_rgba(147,51,234,0.18)]'
+                  ? 'bg-emerald-950/75 border-emerald-400/45 text-emerald-200 shadow-[0_0_18px_rgba(16,185,129,0.18)]'
+                  : 'bg-[#16182a]/95 border-violet-400/35 text-violet-200 shadow-[0_0_16px_rgba(147,51,234,0.18)]'
               }`}
             >
               <span aria-hidden="true" className="relative flex h-2 w-2">
@@ -250,7 +257,7 @@ export default function App() {
                     tabIndex={isActive ? 0 : -1}
                     onKeyDown={handleTabKeyDown}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative min-h-[44px] px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
+                    className={`relative min-h-[44px] px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
                       ${isActive ? 'cyber-tab-active' : 'cyber-button'}`}
                   >
                     {tab.icon}
@@ -286,7 +293,7 @@ export default function App() {
                           role="radio"
                           aria-checked={payload.type === type}
                           onClick={() => changeType(type)}
-                          className={`flex items-center gap-2 min-h-[44px] px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
+                          className={`flex items-center gap-2 min-h-[44px] px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium capitalize transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                             ${payload.type === type
                               ? 'cyber-pill-active font-semibold'
                               : 'cyber-button'}`}
@@ -355,7 +362,7 @@ export default function App() {
                           type="button"
                           aria-pressed={isPresetActive}
                           onClick={() => applyPreset(preset)}
-                          className={`group relative p-3.5 sm:p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
+                          className={`group relative p-3.5 sm:p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-[transform,border-color,box-shadow,background-color,color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
                             isPresetActive ? 'cyber-pill-active' : 'cyber-button'
                           }`}
                         >

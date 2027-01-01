@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, useCallback } from 'react';
+import { useEffect, useRef, useMemo, useCallback, useDeferredValue } from 'react';
 import QRCodeStyling, {
   DrawType,
   TypeNumber,
@@ -75,6 +75,8 @@ function buildOptions(data: string, appearance: QRAppearance, logoImage?: string
 export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
+  const tiltRafRef = useRef<number | null>(null);
+  const pendingTiltRef = useRef<{ rx: number; ry: number } | null>(null);
   const qrCode = useRef<QRCodeStyling | null>(null);
   const prevLogoImageRef = useRef<string | undefined>(undefined);
 
@@ -83,23 +85,54 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
     return URL.createObjectURL(appearance.logoFile);
   }, [appearance.logoFile]);
 
-  const options = useMemo(() => buildOptions(data, appearance, logoImage), [data, appearance, logoImage]);
+  const deferredData = useDeferredValue(data);
+  const deferredAppearance = useDeferredValue(appearance);
+
+  const options = useMemo(
+    () => buildOptions(deferredData, deferredAppearance, logoImage),
+    [deferredData, deferredAppearance, logoImage]
+  );
   const isValid = useMemo(() => Boolean(data && data.trim().length > 0), [data]);
   const lockKey = `${isValid}-${appearance.moduleStyle}-${appearance.finderStyle}-${appearance.foregroundColor}`;
 
+  useEffect(() => {
+    return () => {
+      if (tiltRafRef.current !== null) {
+        cancelAnimationFrame(tiltRafRef.current);
+        tiltRafRef.current = null;
+      }
+    };
+  }, []);
+
   const handleStagePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
-    const stage = tiltRef.current;
-    if (!stage) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     const maxTilt = 4;
-    stage.style.setProperty('--tilt-x', `${(-ny * maxTilt * 2).toFixed(2)}deg`);
-    stage.style.setProperty('--tilt-y', `${(nx * maxTilt * 2).toFixed(2)}deg`);
+    pendingTiltRef.current = {
+      rx: -ny * maxTilt * 2,
+      ry: nx * maxTilt * 2,
+    };
+    if (tiltRafRef.current === null) {
+      tiltRafRef.current = requestAnimationFrame(() => {
+        tiltRafRef.current = null;
+        const stage = tiltRef.current;
+        const tilt = pendingTiltRef.current;
+        if (stage && tilt) {
+          stage.style.setProperty('--tilt-x', `${tilt.rx.toFixed(2)}deg`);
+          stage.style.setProperty('--tilt-y', `${tilt.ry.toFixed(2)}deg`);
+        }
+      });
+    }
   }, []);
 
   const handleStagePointerLeave = useCallback(() => {
+    if (tiltRafRef.current !== null) {
+      cancelAnimationFrame(tiltRafRef.current);
+      tiltRafRef.current = null;
+    }
+    pendingTiltRef.current = null;
     const stage = tiltRef.current;
     if (!stage) return;
     stage.style.setProperty('--tilt-x', '0deg');
@@ -158,15 +191,16 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
       {/* Decorative HUD backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl cyber-contain-paint"
       >
-        {/* Ambient radial purple plasma glow */}
+        {/* Ambient radial purple plasma glow (pure radial gradient — zero blur filter cost) */}
         <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full opacity-60 blur-3xl transition-opacity duration-500"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[460px] rounded-full transition-opacity duration-500"
           style={{
+            opacity: isValid ? 0.92 : 0.78,
             background: isValid
-              ? 'radial-gradient(circle, rgba(168,85,247,0.5) 0%, rgba(124,58,237,0.24) 45%, transparent 72%)'
-              : 'radial-gradient(circle, rgba(147,51,234,0.45) 0%, rgba(88,28,135,0.22) 45%, transparent 72%)',
+              ? 'radial-gradient(circle, rgba(168,85,247,0.38) 0%, rgba(124,58,237,0.18) 32%, rgba(88,28,135,0.06) 54%, transparent 72%)'
+              : 'radial-gradient(circle, rgba(147,51,234,0.34) 0%, rgba(88,28,135,0.16) 34%, rgba(76,29,149,0.05) 56%, transparent 72%)',
           }}
         />
 
@@ -182,6 +216,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
               transformOrigin: 'center',
               transformBox: 'fill-box',
               animation: 'cyber-orbit-cw 46s linear infinite',
+              willChange: 'transform',
             }}
           >
             <circle cx="180" cy="180" r="166" stroke="currentColor" strokeWidth="0.75" strokeOpacity="0.45" />
@@ -206,6 +241,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
               transformOrigin: 'center',
               transformBox: 'fill-box',
               animation: 'cyber-orbit-ccw 30s linear infinite',
+              willChange: 'transform',
             }}
           >
             <circle cx="180" cy="180" r="146" stroke="#c084fc" strokeWidth="1.25" strokeOpacity="0.38" strokeDasharray="64 26 14 22" />
@@ -218,6 +254,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
               transformOrigin: 'center',
               transformBox: 'fill-box',
               animation: 'cyber-orbit-cw 22s linear infinite',
+              willChange: 'transform',
             }}
           >
             <circle cx="180" cy="180" r="128" stroke="#e879f9" strokeWidth="1.15" strokeOpacity="0.32" strokeDasharray="18 14" />
@@ -265,7 +302,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
       {/* Inner Elevated Scanner Viewport with 3D tactile tilt */}
       <div
         ref={tiltRef}
-        className="cyber-tilt-stage relative z-10 w-full max-w-[260px] sm:max-w-[296px] aspect-square rounded-2xl overflow-hidden bg-[#1a1c30]/84 backdrop-blur-md border border-violet-400/32 shadow-[0_0_44px_rgba(139,92,246,0.32),0_20px_38px_rgba(4,5,14,0.72),inset_0_1px_0_rgba(233,213,255,0.18)] flex items-center justify-center"
+        className="cyber-tilt-stage relative z-10 w-full max-w-[260px] sm:max-w-[296px] aspect-square rounded-2xl overflow-hidden bg-[#191b2f]/92 md:backdrop-blur-md border border-violet-400/32 shadow-[0_0_44px_rgba(139,92,246,0.32),0_20px_38px_rgba(4,5,14,0.72),inset_0_1px_0_rgba(233,213,255,0.18)] flex items-center justify-center"
       >
         {/* Signal lock ripple ring on valid QR generation / update */}
         {isValid && (
@@ -341,6 +378,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
                   height: `${p.size}px`,
                   animation: `cyber-float-particle ${p.duration} ease-in-out infinite`,
                   animationDelay: p.delay,
+                  willChange: 'transform, opacity',
                 }}
               />
             ))}
@@ -362,7 +400,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
           </div>
         )}
 
-        {/* Dual-layer animated horizontal laser scanline beam */}
+        {/* Dual-layer animated horizontal laser scanline beam (pure gradient wash — zero blur filter cost) */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ${
@@ -372,7 +410,13 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
           <div className="cyber-scanline-beam absolute inset-x-0 top-0 h-full">
             <div className="relative w-full">
               <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-fuchsia-100 to-transparent shadow-[0_0_16px_2px_rgba(216,180,254,0.95),0_0_32px_5px_rgba(168,85,247,0.75)]" />
-              <div className="h-14 w-full -mt-7 bg-gradient-to-b from-transparent via-fuchsia-500/30 to-transparent blur-[4px]" />
+              <div
+                className="h-16 w-full -mt-8"
+                style={{
+                  background:
+                    'linear-gradient(180deg, transparent 0%, rgba(168,85,247,0.12) 28%, rgba(217,70,239,0.32) 50%, rgba(168,85,247,0.12) 72%, transparent 100%)',
+                }}
+              />
             </div>
           </div>
         </div>
