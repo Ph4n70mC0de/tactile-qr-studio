@@ -26,7 +26,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: rgba(168, 85, 247, 0.22);
+    touch-action: manipulation;
   }
 
   ::selection {
@@ -299,19 +305,21 @@
     transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .cyber-button:hover:not(:disabled)::after {
-    transform: translateX(140%);
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .cyber-button:hover:not(:disabled)::after {
+      transform: translateX(140%);
+    }
 
-  .cyber-button:hover:not(:disabled) {
-    background: linear-gradient(180deg, #323654 0%, #24273e 100%);
-    border-color: rgba(192, 132, 252, 0.42);
-    color: #f5f3ff;
-    box-shadow:
-      0 8px 20px -6px rgba(4, 5, 14, 0.88),
-      0 0 16px rgba(147, 51, 234, 0.24),
-      inset 0 1px 0 rgba(233, 213, 255, 0.22);
-    transform: translateY(-1px);
+    .cyber-button:hover:not(:disabled) {
+      background: linear-gradient(180deg, #323654 0%, #24273e 100%);
+      border-color: rgba(192, 132, 252, 0.42);
+      color: #f5f3ff;
+      box-shadow:
+        0 8px 20px -6px rgba(4, 5, 14, 0.88),
+        0 0 16px rgba(147, 51, 234, 0.24),
+        inset 0 1px 0 rgba(233, 213, 255, 0.22);
+      transform: translateY(-1px);
+    }
   }
 
   .cyber-button:active:not(:disabled) {
@@ -414,6 +422,13 @@
 
   .cyber-status-ping {
     animation: cyber-status-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .safe-area-shell {
+    padding-top: max(1.75rem, env(safe-area-inset-top));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
   }
 
   .cyber-checker-bg {

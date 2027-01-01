@@ -213,7 +213,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
               maxLength={MAX_WIFI_PASSWORD}
               value={payload.password ?? ''}
               disabled={payload.encryption === 'nopass'}
-              className={payload.encryption !== 'nopass' ? 'pr-10' : undefined}
+              className={payload.encryption !== 'nopass' ? 'pr-12' : undefined}
               aria-describedby={
                 [showHint && passwordHintId, hasSpecialChars && specialCharsId]
                   .filter(Boolean)
@@ -225,7 +225,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neu-text-muted hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-md p-0.5 transition-colors cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-neu-text-muted hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-lg transition-colors cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
@@ -248,7 +248,7 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             <Label htmlFor="wifi-encryption">Encryption</Label>
             <select
               id="wifi-encryption"
-              className="flex w-full rounded-xl px-4 py-3 text-sm cyber-input outline-none transition-all duration-200 cursor-pointer"
+              className="flex min-h-[44px] w-full rounded-xl px-4 py-3 text-base sm:text-sm cyber-input outline-none transition-all duration-200 cursor-pointer"
               value={payload.encryption}
               onChange={(e) => onChange({
                 ...payload,
@@ -262,10 +262,10 @@ export function QRContentForm({ payload, onChange }: QRContentFormProps) {
             </select>
           </div>
           <div className="space-y-2 flex flex-col justify-end">
-            <label className="flex items-center space-x-2.5 cursor-pointer py-2.5">
+            <label className="flex items-center space-x-2.5 cursor-pointer min-h-[44px] py-2">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
+                className="w-5 h-5 sm:w-4 sm:h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
                 checked={payload.hidden}
                 onChange={(e) => onChange({ ...payload, hidden: e.target.checked })}
               />

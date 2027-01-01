@@ -24,6 +24,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
     const handlePointerMove = React.useCallback(
       (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType !== "mouse") return;
         const el = localRef.current;
         if (el) {
           const rect = el.getBoundingClientRect();

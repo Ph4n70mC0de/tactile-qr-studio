@@ -88,6 +88,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
   const lockKey = `${isValid}-${appearance.moduleStyle}-${appearance.finderStyle}-${appearance.foregroundColor}`;
 
   const handleStagePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const stage = tiltRef.current;
     if (!stage) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -152,7 +153,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
       glow
       onPointerMove={handleStagePointerMove}
       onPointerLeave={handleStagePointerLeave}
-      className="group flex flex-col items-center justify-center relative min-h-[410px] sm:min-h-[450px] px-6 py-12 sm:px-8 sm:py-14"
+      className="group flex flex-col items-center justify-center relative min-h-[340px] sm:min-h-[440px] px-4 py-11 sm:px-8 sm:py-14"
     >
       {/* Decorative HUD backdrop */}
       <div
@@ -171,7 +172,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
 
         {/* 3 counter-rotating concentric orbital HUD radar rings */}
         <svg
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[390px] h-[390px] text-violet-400/25"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(390px,88vw)] h-[min(390px,88vw)] text-violet-400/25"
           viewBox="0 0 360 360"
           fill="none"
         >
@@ -230,7 +231,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
         <span className="absolute bottom-3.5 right-3.5 w-7 h-7 border-b-2 border-r-2 border-violet-400/50 rounded-br-xl" />
 
         {/* Top monospace telemetry strip */}
-        <div className="absolute top-4 inset-x-12 flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-violet-200/70">
+        <div className="absolute top-4 inset-x-10 sm:inset-x-12 flex items-center justify-between text-[10px] font-mono tracking-[0.14em] sm:tracking-[0.18em] text-violet-200/70">
           <span className="inline-flex items-center gap-1.5">
             <span className="relative flex h-1.5 w-1.5">
               <span
@@ -264,7 +265,7 @@ export function QRPreview({ data, appearance, onInstanceReady }: QRPreviewProps)
       {/* Inner Elevated Scanner Viewport with 3D tactile tilt */}
       <div
         ref={tiltRef}
-        className="cyber-tilt-stage relative z-10 w-full max-w-[296px] aspect-square rounded-2xl overflow-hidden bg-[#1a1c30]/84 backdrop-blur-md border border-violet-400/32 shadow-[0_0_44px_rgba(139,92,246,0.32),0_20px_38px_rgba(4,5,14,0.72),inset_0_1px_0_rgba(233,213,255,0.18)] flex items-center justify-center"
+        className="cyber-tilt-stage relative z-10 w-full max-w-[260px] sm:max-w-[296px] aspect-square rounded-2xl overflow-hidden bg-[#1a1c30]/84 backdrop-blur-md border border-violet-400/32 shadow-[0_0_44px_rgba(139,92,246,0.32),0_20px_38px_rgba(4,5,14,0.72),inset_0_1px_0_rgba(233,213,255,0.18)] flex items-center justify-center"
       >
         {/* Signal lock ripple ring on valid QR generation / update */}
         {isValid && (

@@ -29,7 +29,7 @@ export function Slider({ className, id, label, value, min = 0, max = 100, step =
           </span>
         </div>
       )}
-      <div className="relative h-5 w-full flex items-center">
+      <div className="relative h-11 w-full flex items-center">
         <div className="absolute inset-x-0 h-2.5 rounded-full bg-[#101220] shadow-neu-pressed-sm border border-violet-300/15" />
 
         <div
@@ -47,7 +47,7 @@ export function Slider({ className, id, label, value, min = 0, max = 100, step =
           aria-labelledby={labelId}
           aria-label={label ? undefined : 'Adjust value'}
           onChange={(e) => onValueChange(Number(e.target.value))}
-          className="peer absolute inset-0 z-10 w-full opacity-0 cursor-pointer focus:outline-none"
+          className="peer absolute inset-0 z-10 h-full w-full opacity-0 cursor-pointer touch-none focus:outline-none"
           {...props}
         />
 

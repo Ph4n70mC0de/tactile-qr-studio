@@ -1,0 +1,17 @@
+{
+  "name": "Tactile QR Studio",
+  "short_name": "Tactile QR",
+  "description": "Design and generate custom QR codes with a futuristic animated Dark/Purple cyber-tactile editor.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11121f",
+  "theme_color": "#11121f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

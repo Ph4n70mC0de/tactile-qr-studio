@@ -79,10 +79,10 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 {appearance.backgroundColor}
               </span>
             </div>
-            <label className="flex items-center space-x-2.5 cursor-pointer mt-1">
+            <label className="flex items-center space-x-2.5 cursor-pointer min-h-[44px]">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
+                className="w-5 h-5 sm:w-4 sm:h-4 rounded bg-[#131524] border border-violet-400/40 accent-violet-500 focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:outline-none cursor-pointer"
                 checked={appearance.transparentBackground}
                 onChange={(e) => onChange({ transparentBackground: e.target.checked })}
               />
@@ -130,7 +130,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 role="radio"
                 aria-checked={appearance.moduleStyle === style}
                 onClick={() => onChange({ moduleStyle: style })}
-                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
+                className={`min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                   ${appearance.moduleStyle === style
                     ? 'cyber-pill-active font-semibold'
                     : 'cyber-button'}`}
@@ -150,7 +150,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 role="radio"
                 aria-checked={appearance.finderStyle === style}
                 onClick={() => onChange({ finderStyle: style })}
-                className={`px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
+                className={`min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl text-sm capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                   ${appearance.finderStyle === style
                     ? 'cyber-pill-active font-semibold'
                     : 'cyber-button'}`}
@@ -176,7 +176,7 @@ export function QRAppearanceForm({ appearance, onChange }: QRAppearanceFormProps
                 aria-checked={appearance.errorCorrectionLevel === level}
                 title={`Level ${level}`}
                 onClick={() => onChange({ errorCorrectionLevel: level })}
-                className={`w-10 h-10 rounded-xl text-sm font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center cursor-pointer
+                className={`w-11 h-11 rounded-xl text-sm font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center cursor-pointer
                   ${appearance.errorCorrectionLevel === level
                     ? 'cyber-pill-active'
                     : 'cyber-button'}`}

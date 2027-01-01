@@ -141,7 +141,14 @@ export default function App() {
   const isExportDisabled = !payloadString || !payloadValid || exportStatus === 'exporting';
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-neu-base cyber-grid-bg py-10 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans text-neu-text">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-neu-base cyber-grid-bg safe-area-shell sm:py-12 sm:px-6 lg:px-8 font-sans text-neu-text">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:bg-[#1a1c30] focus:text-violet-100 focus:border focus:border-violet-400 focus:shadow-[0_0_24px_rgba(168,85,247,0.5)] focus:outline-none"
+      >
+        Skip to main content
+      </a>
+
       {/* Ambient background plasma glow orbs & diagonal aurora sweep */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
@@ -223,10 +230,10 @@ export default function App() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-7 xl:col-span-8 space-y-7">
+        <main id="main-content" className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
+          <div className="lg:col-span-7 xl:col-span-8 space-y-6 sm:space-y-7">
             <Card
-              className="flex flex-wrap gap-3 sm:gap-4 justify-center sm:justify-start p-3 sm:p-4"
+              className="flex flex-wrap gap-2.5 sm:gap-4 justify-center sm:justify-start p-3 sm:p-4"
               role="tablist"
               ref={tabListRef}
             >
@@ -243,7 +250,7 @@ export default function App() {
                     tabIndex={isActive ? 0 : -1}
                     onKeyDown={handleTabKeyDown}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
+                    className={`relative min-h-[44px] px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 flex items-center justify-center gap-2 flex-1 sm:flex-none cursor-pointer
                       ${isActive ? 'cyber-tab-active' : 'cyber-button'}`}
                   >
                     {tab.icon}
@@ -261,7 +268,7 @@ export default function App() {
 
             <Card
               glow
-              className="min-h-[460px] p-6 sm:p-8"
+              className="min-h-0 lg:min-h-[460px] p-4 sm:p-8"
               id={`panel-${activeTab}`}
               role="tabpanel"
               aria-labelledby={`tab-${activeTab}`}
@@ -271,7 +278,7 @@ export default function App() {
                 <div className="space-y-8 cyber-panel-in">
                   <div>
                     <h2 className="text-lg font-semibold text-[#eef0ff] mb-4">Content Type</h2>
-                    <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Content type">
+                    <div className="flex flex-wrap gap-2.5 sm:gap-3" role="radiogroup" aria-label="Content type">
                       {(Object.keys(TYPE_ICONS) as ContentType[]).map(type => (
                         <button
                           key={type}
@@ -279,13 +286,13 @@ export default function App() {
                           role="radio"
                           aria-checked={payload.type === type}
                           onClick={() => changeType(type)}
-                          className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-sm font-medium capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
+                          className={`flex items-center gap-2 min-h-[44px] px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium capitalize transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer
                             ${payload.type === type
                               ? 'cyber-pill-active font-semibold'
                               : 'cyber-button'}`}
                         >
                           {TYPE_ICONS[type]}
-                          <span className="hidden sm:inline">{type}</span>
+                          <span>{type}</span>
                         </button>
                       ))}
                     </div>
@@ -348,7 +355,7 @@ export default function App() {
                           type="button"
                           aria-pressed={isPresetActive}
                           onClick={() => applyPreset(preset)}
-                          className={`group relative p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
+                          className={`group relative p-3.5 sm:p-5 rounded-2xl flex flex-col items-center justify-center gap-3.5 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer ${
                             isPresetActive ? 'cyber-pill-active' : 'cyber-button'
                           }`}
                         >
@@ -467,7 +474,7 @@ export default function App() {
               )}
             </Card>
           </div>
-        </div>
+        </main>
 
         <footer className="pt-4">
           <div
